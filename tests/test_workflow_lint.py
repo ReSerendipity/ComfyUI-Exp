@@ -68,5 +68,80 @@ class TestLintApi(unittest.TestCase):
             self.assertIn("flatten.py", report["errors"][0])
 
 
+class TestStructureRegression(unittest.TestCase):
+    def write_json(self, td, name, data):
+        path = os.path.join(td, name)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        return path
+
+    def test_data_only_directory_is_invalid_empty(self):
+        with tempfile.TemporaryDirectory() as td:
+            self.write_json(td, "metrics.json", [{"ok": True}])
+            report = workflow_lint.build_report(td)
+            self.assertEqual(report["status"], "invalid_empty")
+            self.assertEqual(report["counts"]["workflows"], 0)
+            self.assertEqual(report["counts"]["data"], 1)
+
+    def test_empty_directory_is_invalid_empty(self):
+        with tempfile.TemporaryDirectory() as td:
+            report = workflow_lint.build_report(td)
+            self.assertEqual(report["status"], "invalid_empty")
+            self.assertEqual(report["counts"]["json"], 0)
+
+    def test_api_and_data_files_are_separated(self):
+        with tempfile.TemporaryDirectory() as td:
+            self.write_json(td, "wf.json", {
+                "1": node("SaveImage", images=["2", 0]),
+                "2": node("VAEDecode", samples=["3", 0]),
+                "3": node("KSampler"),
+            })
+            self.write_json(td, "metrics.json", [{"ok": True}])
+            report = workflow_lint.build_report(td)
+            self.assertEqual(report["status"], "pass")
+            self.assertEqual(report["counts"]["workflows"], 1)
+            self.assertEqual(report["counts"]["data"], 1)
+            wf = next(r for r in report["files"] if r["path"] == "wf.json")
+            self.assertEqual(wf["signature"]["order"], ["3", "2", "1"])
+
+    def test_ui_workflow_is_flattened_before_lint(self):
+        with tempfile.TemporaryDirectory() as td:
+            self.write_json(td, "ui.json", {
+                "nodes": [
+                    {"id": 1, "type": "EmptyImage", "mode": 0,
+                     "inputs": [{"name": "width", "type": "INT", "widget": {"name": "width"}}],
+                     "widgets_values": [64]},
+                    {"id": 2, "type": "SaveImage", "mode": 0,
+                     "inputs": [{"name": "images", "type": "IMAGE", "link": 10},
+                                {"name": "filename_prefix", "type": "STRING", "widget": {"name": "filename_prefix"}}],
+                     "widgets_values": ["x"]},
+                ],
+                "links": [[10, 1, 0, 2, 0, "IMAGE"]],
+            })
+            report = workflow_lint.build_report(td)
+            self.assertEqual(report["status"], "pass")
+            self.assertEqual(report["files"][0]["kind"], "ui")
+            self.assertEqual(report["files"][0]["node_count"], 2)
+
+    def test_baseline_diff_detects_edge_change(self):
+        current = [{"path": "wf.json", "kind": "api", "signature": {
+            "nodes": [{"id": "1", "class_type": "A"}, {"id": "2", "class_type": "B"}],
+            "edges": [["2", "x", "1", 0]], "order": ["1", "2"],
+        }}]
+        baseline = {"wf.json": {
+            "nodes": [{"id": "1", "class_type": "A"}, {"id": "2", "class_type": "B"}],
+            "edges": [["2", "x", "1", 1]], "order": ["1", "2"],
+        }}
+        diff = workflow_lint.diff_signatures(current, baseline)
+        self.assertEqual(diff["counts"]["changed"], 1)
+        self.assertEqual(diff["changed"][0]["edges_added"], [["2", "x", "1", 0]])
+        self.assertEqual(diff["changed"][0]["edges_removed"], [["2", "x", "1", 1]])
+
+    def test_malformed_inputs_is_reported_not_raised(self):
+        report = workflow_lint.lint_api({"1": {"class_type": "A", "inputs": [1]}})
+        self.assertFalse(report["ok"])
+        self.assertIn("inputs 不是对象", report["errors"][0])
+
+
 if __name__ == "__main__":
     unittest.main()

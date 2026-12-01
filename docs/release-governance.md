@@ -16,7 +16,7 @@
 
 - 遵循 **SemVer** `MAJOR.MINOR.PATCH`；预发布用 `-alpha.N` / `-beta.N` / `-rc.N`。
 - **唯一权威版本位**：**Git tag 本身**（`vMAJOR.MINOR.PATCH`）。本仓是脚本工具包，**无** `pyproject.toml` / `setup.py` / `package.json` / `config.yaml` 等仓内版本声明文件，也不发布 wheel / sdist。
-- 当前已推送版本位：**尚无远端 tag**（`git ls-remote --tags origin` 为空，无 GitHub Release）。本地历史 tag（如 `v0.1.0`、`v29-*`）为实验期标记，未推送，不构成正式发布基线。
+- 当前已推送版本位：**`v0.1.0`（2026-10-15 推送）**；另有 7 个流程/实验 tag（`v29-p1-1`…`v29-p1-5`、`v29-remediate-start`、`pre-landing-20261006-q1q2q7`）。GitHub Release 仍为 0 条，`v0.1.0` 尚未形成正式 Release；是否将 `[Unreleased]` 转写为 `[0.1.0]` 待首个 Release 建立时按 §2 处理。
 - 必须同步的其它版本位：**无**。
 - 版本位漂移校验：本仓当前无仓内版本文件可漂移；若未来引入 `pyproject.toml` 等打包声明，须补 `tests/test_version_consistency.py` 钉住多点一致（漂一处即判红）——**待定（负责人 + 触发条件：引入首个打包/版本声明文件时）**。
 - 自动化方式：**手动 tag（人工）**。本仓**未**使用 release-please，无自动版本位 PR。

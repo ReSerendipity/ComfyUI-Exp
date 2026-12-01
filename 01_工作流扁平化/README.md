@@ -5,9 +5,26 @@
 | 文件 | 功能 | 使用方式 | 适用场景 | 依赖 |
 |---|---|---|---|---|
 | **`flatten.py`** ★ | 通用扁平化器：子图容器 → API prompt。支持容器 `-10`/`-20` 虚拟槽映射、`mode:4` bypass 递归透传、可达性裁剪（丢掉用不到的分支，如挂着的 SeedVR2）、容器取值类型守卫 | 作为模块用：<br>`import flatten`<br>`api, applied = flatten.flatten(工作流路径, {"KSampler": {"sampler_name":"euler","scheduler":"simple"}})`<br>命令行自测：`python flatten.py <工作流.json>` | 任何子图格式工作流的 headless 跑图前置步骤 | 仅标准库 |
-| **`workflow_lint.py`** ★ | **离线** API 图体检：悬空引用、自引用、环、缺 `class_type`、稳定拓扑序（迭代 Kahn，不受 Python 递归上限影响）。与 `derive_api.validate` 的分工：后者查"未知输入/必填缺失"，需要本地 ComfyUI `/object_info`；本模块不需要服务 | `python workflow_lint.py <工作流.json或目录>`；或 `import workflow_lint; workflow_lint.lint_api(api)` | flatten 之后、提交 `/prompt` 之前的静态闸门；批量目录扫描 | 仅标准库 |
+| **`workflow_lint.py`** ★ | **离线** API/UI 工作流体检：悬空引用、自引用、环、缺 `class_type`、稳定拓扑序（迭代 Kahn，不受 Python 递归上限影响）；支持批量扫描、JSON 报告、结构基线与差异比较。与 `derive_api.validate` 的分工：后者查"未知输入/必填缺失"，需要本地 ComfyUI `/object_info`；本模块不需要服务 | `python workflow_lint.py <工作流.json或目录>`<br>`python workflow_lint.py <目录> --report report.json`<br>`python workflow_lint.py <目录> --write-baseline baseline.json`<br>`python workflow_lint.py <目录> --baseline baseline.json` | flatten 之后、提交 `/prompt` 之前的静态闸门；批量目录扫描；零工作流候选时返回 exit 2，不把纯数据目录误报为通过 | 仅标准库 |
 | **`derive_api.py`** ★ | 模板派生层：① `resolve_switches` 把 `ComfySwitchNode` 折叠成直连并删除开关节点（惰性开关只跳过执行不跳过校验，未选分支会拖慢并可能改写提示词）；② `prune_unreachable` 重算可达性；③ `validate` 基于 `/object_info` 查未知输入/必填缺失/连线悬空/slot 越界；④ `resolve_models` 动态解析带子目录前缀的模型名 | `import derive_api as D`<br>`api = D.resolve_switches(api, {"1016": False})`<br>`api = D.prune_unreachable(api)`<br>`errs = D.validate(api)`<br>命令行自检：`python derive_api.py <模板.json>` | 从官方模板机械派生可提交 API 图；关闭 upsampler / SLG 等增益件 | 仅标准库 + 本地 ComfyUI 服务 |
 | `build_prompt.py` | 单工作流**手写版**扁平化（Qwen-Image 2.1 t2i 专用）。功能上已被 `flatten.py` 覆盖 | `python build_prompt.py euler simple` 打印结果 | ① 想看清"某个具体工作流的子图映射长什么样"时的**范本**；② `01`/`02` 以外脚本（如 `cfg_probe.py`）沿用了它的 `PROMPT/SEED/STEPS/CFG` 常量 | `flatten` 无需；本文件依赖工作流固定路径 |
+
+## 工作流结构回归
+
+`workflow_lint.py` 会把目录中的 JSON 分为三类：
+
+- **API 工作流**：直接运行拓扑校验；
+- **UI 工作流**：先经 `flatten.py` 扁平化，再运行拓扑校验；
+- **数据 JSON**：指标、日志、台账等跳过并计入报告。
+
+结构基线记录节点集合、节点类型、边与稳定拓扑序；`--baseline` 会输出新增、删除和变更明细。退出码约定：`0` 通过且无差异，`1` 校验失败或存在结构差异，`2` 参数/读取错误或零工作流候选。
+
+当前 `07_样例输出与数据/` 只有指标、日志和审计 JSON，没有 API/UI 工作流，因此对它运行会得到 `INVALID_EMPTY` 并返回 `2`。这是有意的失败封闭语义：没有被测对象就不能报拓扑通过。可先用仓内 UI 样本验证正向路径：
+
+```bat
+python -X utf8 "01_工作流扁平化/workflow_lint.py" "05_结构改造脚本/sample_workflow_minimal.json"
+python -X utf8 "01_工作流扁平化/workflow_lint.py" "07_样例输出与数据" --report "workflow_structure_07.json"
+```
 
 ## 要改的常量
 - `build_prompt.py` 顶部 `WF` = 目标工作流绝对路径，`ID_OFFSET` = 内部节点 ID 偏移。

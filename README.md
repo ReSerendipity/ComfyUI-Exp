@@ -27,7 +27,7 @@ A two-track **script toolbox + zero-dependency Web panel** that drives one local
 - **结构改造轨（`05` + `08`）**：备份 → 官方模板对齐 → 加槽位 → 清理 → verify。回答"工作流怎么改对"。
 - **`09_Web面板`**：纯 Python 标准库（`http.server`）实现的人类用户入口，**零第三方依赖**，浏览器四页覆盖参数轨全流程。
 - **`10_模型家族横评`**：同底座换权重的单变量横评（去重、台账、断点续跑、门禁、对账、趋势回归、视频质检、提示词变体闭环）。
-- **`11_版式化文生图`**：变量维度是**提示词结构**的第三轨——把一张图当版面生成（卡牌/海报/封面/界面/图纸/分镜页），10 类版式骨架 + API 直连驱动 + **12 部短篇漫画（88 页）**。回答"怎么让模型把版式和文字同时画对"；附带跨模型对照（MOSS / Qwen 两家族）与漫画格数上限实测。
+- **`11_版式化文生图`**：变量维度是**提示词结构**的第三轨——把一张图当版面生成（卡牌/海报/封面/界面/图纸/分镜页），10 类版式骨架 + API 直连驱动 + **12 部短篇漫画（96 页）**。回答"怎么让模型把版式和文字同时画对"；附带跨模型对照（MOSS / Qwen 两家族）与漫画格数上限实测。
 
 > 它**不是** ComfyUI 自定义节点（没有 `__init__.py` / `nodes.py`，不装进 `custom_nodes/`），而是在 ComfyUI 之外跑的脚本集合；只有跑测那一步会通过 `127.0.0.1:8188` 把 API prompt 提交给本机 ComfyUI。
 
@@ -92,6 +92,8 @@ run.bat full         :: E3 一键全链（默认全只读 0 提交；--apply 才
 run.bat vqc          :: E1 视频质检（容器/帧/时序三层，只读）
 run.bat dur --adapter minimax_h3_t2v --dry-run  :: E4 适配器驱动档位跑测
 run.bat ftrend       :: E5 历史趋势回归（跨快照比，检出硬回归 exit 1）
+python "01_工作流扁平化/workflow_lint.py" "07_样例输出与数据" --report "workflow_structure_07.json"
+                      :: 离线拓扑/结构回归；07 当前无工作流候选时按设计返回 exit 2
 ```
 
 > **换机器要改的外部路径不止 `PY=` 这一行。** 同一个便携 ComfyUI 安装根在已跟踪的 `.py`/`.bat` 里出现在 42 个文件、共 55 处：`run.py` 的 `PYTHONPATH` 兜底、01/02/03/05/09 各轨脚本的模块级常量，以及 `03_受控跑测/run_models.py` / `run_combos.py` 里写死的外部工作目录 `BASE`。只改 `run.bat` 的 `PY=` 之后，未改到的入口仍会指向不存在的路径并在各自脚本上报错。仓内已有的集中写法可参照 `10_模型家族横评/family_config.json` 的 `comfy.comfy_root`（支持 `--comfy` 覆盖）；迁移时建议先集中你实际要跑的轨。
@@ -146,6 +148,7 @@ python "05_结构改造脚本/verify_upgrade.py" --selftest
 - 目录导览、依赖矩阵、硬编码常量表见下方"目录导览"一节。
 - 共享结论（采样器×调度器主文档、H3 笔记）：[`06_文档与结论/`](06_文档与结论/)。
 - docs 索引：[docs/README.md](docs/README.md)（Agent 契约 / 贡献指南 / 发布规范）。
+- 七条产线输入输出契约、目录职责树与脚本索引：[docs/SCRIPT_INDEX.md](docs/SCRIPT_INDEX.md)。
 - 发布与回滚口径：[`docs/release-governance.md`](docs/release-governance.md)（版本位为 Git tag `v*`）。
 - 治理规范：[ReSerendipity/.github/governance](https://github.com/ReSerendipity/.github/tree/main/governance)。
 - 变更记录：[`CHANGELOG.md`](CHANGELOG.md)。
@@ -237,6 +240,8 @@ run.bat full         :: E3 full pipeline (read-only by default; --apply to actua
 run.bat vqc          :: E1 video QC (container/frame/temporal layers, read-only)
 run.bat dur --adapter minimax_h3_t2v --dry-run  :: E4 adapter-driven tier run
 run.bat ftrend       :: E5 historical trend regression (exit 1 on hard regression)
+python "01_工作流扁平化/workflow_lint.py" "07_样例输出与数据" --report "workflow_structure_07.json"
+                      :: offline topology/structure regression; exit 2 when 07 has no workflow candidates
 ```
 
 > The `PY=` variable at the top of `run.bat` hard-codes ComfyUI's bundled python path (default `%USERPROFILE%\APP\ComfyUI-aki-v3.2\python\python.exe`). **Changing machines takes more than that one line**: the same portable root appears in 42 tracked `.py`/`.bat` files, 55 places in total (the `PYTHONPATH` fallback in `run.py`, module-level constants across the 01/02/03/05/09 tracks, and the hard-coded `BASE` workdir in `03_受控跑测/run_models.py` / `run_combos.py`). Edit only `PY=` and any entry you missed still points at a path that does not exist, failing in its own script. To cut the number of edits, consolidate the tracks you actually run via `comfy.comfy_root` in `10_模型家族横评/family_config.json` (supports `--comfy` override).
@@ -327,5 +332,5 @@ ComfyUI-Experiment-Toolbox/
 ├── 11_版式化文生图/           ★ layout-conditioned T2I: 10 layout skeletons + API driver + short manga
 ├── 99_归档/                   pre-merge old READMEs and deduped duplicates
 ├── tests/                    stdlib unit tests (wired into CI)
-└── docs/                      CONTRIBUTING.md, release-governance.md
+└── docs/                      README · INDEX · CONTRIBUTING · release-governance · agent-contract · SCRIPT_INDEX
 ```

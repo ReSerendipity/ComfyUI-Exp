@@ -10,11 +10,9 @@
 
 ## [Unreleased]
 
-**现状（2026-10-18 实测）**：本仓**尚无远端 tag 与 GitHub Release**——`git ls-remote --tags origin` 为空，
-`GET /repos/ReSerendipity/ComfyUI-Experiment-Toolbox/tags` 与 `/releases` 均返回 0 条。
-本仓唯一权威版本位即 Git tag `vMAJOR.MINOR.PATCH`（见 `docs/release-governance.md` §1），
-因此当前**没有可回填的 `[VERSION] - YYYY-MM-DD` 段落**；下面列出的是建仓至 2026-10-18 之间尚未发布的变更，
-首个正式 `v*` tag 推送时，本段整体改名为 `[X.Y.Z] - YYYY-MM-DD`。
+**现状（2026-11-29 核对）**：远端已有 8 个 tag（含语义化锚点 `v0.1.0`，2026-10-15 推送；以及 `v29-p1-1`…`v29-p1-5`、`v29-remediate-start`、`pre-landing-20261006-q1q2q7`），但 GitHub Releases 仍为 0 条。
+`v0.1.0` 尚无配套 Release；本段暂保留 `[Unreleased]`，待首个 Release 建立后再按 `docs/release-governance.md` §2 转写。
+下面列出的是建仓至 2026-10-18 之间尚未发布的变更。
 
 ### Added
 
