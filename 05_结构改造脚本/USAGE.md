@@ -96,7 +96,7 @@ python <脚本>.py --dry-run --target-dir "<样本目录>"    # 拿样本目录�
 先跑仓内脱敏样本，确认 python 环境与脚本本身没问题：
 
 ```powershell
-cd "$env:USERPROFILE\APP\repository\ComfyUI-Experiment-Toolbox\05_结构改造脚本"
+cd "$env:USERPROFILE\APP\repository\ComfyUI-Exp\05_结构改造脚本"
 
 python verify_upgrade.py --sample                     # 期望：总体 全部通过 → exit 0
 python verify_upgrade.py --sample --break iface-slot # 期望：exit 1，且报 [INV:iface-slot]

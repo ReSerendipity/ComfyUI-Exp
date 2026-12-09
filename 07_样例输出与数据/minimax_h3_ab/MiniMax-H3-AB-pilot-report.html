@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiniMax-H3 底模 A/B 对照 · Pilot</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --line:#2a2f3a;
+    --txt:#e6e9ef; --muted:#9aa3b2; --accent:#5b8cff; --accent2:#38d39f;
+    --warn:#ffb454; --bad:#ff6b6b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+  h1{font-size:24px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+  h2{font-size:16px;margin:26px 0 12px;color:var(--txt);border-left:3px solid var(--accent);padding-left:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+  .chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;
+        padding:4px 12px;font-size:12px;color:var(--muted)}
+  .chip b{color:var(--txt);font-weight:600}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .kpi .v{font-size:22px;font-weight:700}
+  .kpi .l{font-size:12px;color:var(--muted);margin-top:2px}
+  .bar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden;margin-top:8px}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .card header{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .card .name{font-size:16px;font-weight:700}
+  .card .tag{font-size:11px;color:var(--muted);background:var(--panel2);
+             border:1px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap}
+  .card .role{font-size:12px;color:var(--muted);margin:6px 0 10px}
+  .vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+  figure{margin:0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+         overflow:hidden;transition:border-color .15s}
+  figure:hover{border-color:var(--accent)}
+  video{width:100%;display:block;background:#000;aspect-ratio:16/9}
+  figcaption{font-size:11px;color:var(--muted);padding:6px 8px;display:flex;justify-content:space-between}
+  figcaption .sec{color:var(--accent2)}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:var(--muted);font-weight:600;background:var(--panel2)}
+  td.num{font-variant-numeric:tabular-nums}
+  .ok{color:var(--accent2)} .no{color:var(--bad)}
+  .filters{display:flex;gap:8px;margin:8px 0 4px}
+  .filters button{background:var(--panel2);color:var(--muted);border:1px solid var(--line);
+                 border-radius:999px;padding:5px 14px;font-size:12px;cursor:pointer}
+  .filters button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .note{font-size:12px;color:var(--muted);margin-top:10px}
+  details{font-size:12px;color:var(--muted);margin-top:10px}
+  summary{cursor:pointer;color:var(--accent)}
+  .rate{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;font-size:12px;color:var(--muted)}
+  .rate .row{display:flex;align-items:center;gap:8px;margin:6px 0}
+  .rate .stars{display:flex;gap:2px}
+  .rate .stars span{cursor:pointer;font-size:16px;color:#3a4152}
+  .rate .stars span.lit{color:var(--warn)}
+  .hidden{display:none}
+  footer{margin-top:34px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>MiniMax-H3 底模 A/B 对照 · Pilot</h1>
+  <div class="sub">控制变量实验 ｜ 2026-12-05 ～ 12-06 ｜ ComfyUI 0.46.0 ｜ RTX 5070 Ti Laptop（可用显存 11.91 GB）</div>
+
+  <h2>实验条件（全程固定，仅换底模）</h2>
+  <div class="chips">
+    <span class="chip">底模档位 <b>5s · 1344×768 · 124 帧 · 24fps</b></span>
+    <span class="chip">TE <b>Qwen3-VL-32B Heretic INT8</b></span>
+    <span class="chip">VAE <b>video_fp16 + audio_fp32</b></span>
+    <span class="chip">采样 <b>res_multistep / simple · 8 步</b></span>
+    <span class="chip">LoRA <b>fl2v_turbo_4step@1.0 · realism@0.6</b></span>
+    <span class="chip">种子 <b>1111119 / 1111120 / 1111121 / 1111122</b></span>
+    <span class="chip">提示词 <b>雨夜街头回眸（英文，含运镜与环境音）</b></span>
+  </div>
+
+  <h2>速览</h2>
+  <div class="kpis">
+    <div class="kpi"><div class="v">3 × 4</div><div class="l">模型 × 种子（另含 1 张冒烟复现片）</div></div>
+    <div class="kpi"><div class="v ok">13/13</div><div class="l">出片成功率（重跑后）</div></div>
+    <div class="kpi"><div class="v" style="color:var(--accent2)">214s</div><div class="l">最快单片 · M2 Singularity</div></div>
+    <div class="kpi"><div class="v">295s</div><div class="l">最慢单片 · M3 TriPrism</div></div>
+  </div>
+  <table>
+    <tr><th>模型</th><th>定位</th><th>平均耗时</th><th style="width:220px">相对速度</th></tr>
+    <tr><td><b>M2 Singularity v1.3</b></td><td>ref2va 通用画质/中英文增强</td><td class="num">213.8 s</td>
+        <td><div class="bar"><i style="width:72%"></i></div></td></tr>
+    <tr><td><b>M1 XUELUO</b> <span class="tag">现有</span></td><td>ref2va 特调 · 参考图一致性向</td><td class="num">278.5 s</td>
+        <td><div class="bar"><i style="width:94%"></i></div></td></tr>
+    <tr><td><b>M3 TriPrism-TurboFusion</b></td><td>写实 merge + 8 步 Turbo</td><td class="num">295.4 s</td>
+        <td><div class="bar"><i style="width:100%"></i></div></td></tr>
+  </table>
+  <div class="note">※ 耗时为同机同链路实测（含 2× RTX 超分），仅反映本平台吞吐，不代表画质优劣。</div>
+
+  <h2>逐片段对比</h2>
+  <div class="filters" id="filters">
+    <button data-m="all" class="on">全部</button>
+    <button data-m="M1">M1 XUELUO</button>
+    <button data-m="M2">M2 Singularity</button>
+    <button data-m="M3">M3 TriPrism</button>
+  </div>
+
+  <div class="grid" id="grid">
+
+    <div class="card" data-model="M1">
+      <header><span class="name">M1 · XUELUO</span><span class="tag">现有底模</span></header>
+      <div class="role">minimax_h3_ref2va_XUELUO_int8_convrot ｜ 参考图一致性向</div>
+      <div class="vids">
+        <figure><video controls preload="metadata" src="test_runs/2026-12-05-pilot/M1_XUELUO/seed_1111119/MiniMax_H3_00001_.mp4"></video><figcaption><span>seed 1111119 · 冒烟</span><span class="sec">341.0s</span></figcaption></figure>
+        <figure><video controls preload="metadata" src="test_runs/2026-12-05-pilot/M1_XUELUO/seed_1111119/MiniMax_H3_00002_.mp4"></video><figcaption><span>seed 1111119 · 复现</span><span class="sec">281.4s</span></figcaption></figure>
+        <figure><video controls preload="metadata" src="test_runs/2026-12-05-pilot/M1_XUELUO/seed_1111120/MiniMax_H3_00003_.mp4"></video><figcaption><span>seed 1111120</span><span class="sec">281.7s</span></figcaption></figure>
+        <figure><video controls preload="metadata" src="test_runs/2026-12-05-pilot/M1_XUELUO/seed_1111121/MiniMax_H3_00004_.mp4"></video><figcaption><span>seed 1111121</span><span class="sec">270.4s</span></figcaption></figure>
+        <figure><video controls preload="metadata" src="test_runs/2026-12-05-pilot/M1_XUELUO/seed_1111122/MiniMax_H3_00005_.mp4"></video><figcaption><span>seed 1111122</span><span class="sec">280.4s</span></figcaption></figure>
+      </div>
+      <div class="rate" data-rate="M1"></div>
+    </div>
+
+    <div class="card" data-model="M2">
+      <header><span class="name">M2 · Singularity v1.3</span><span class="tag">新 · 下载</span></header>
+      <div class="role">Minimax-h3_Singularity_ref2va_Pruned_v1.3_int8 ｜ 通用特调</div>
+      <div class="vids">
+        <figure><video controls preload="metadata" src="test_runs/2026-12-05-pilot/M2_Singularity/seed_1111119/MiniMax_H3_00006_.mp4"></video><figcaption><span>seed 1111119</span><span class="sec">212.2s</span></figcaption></figure>
+        <figure><video controls preload="metadata" src="test_runs/2026-12-05-pilot/M2_Singularity/seed_1111120/MiniMax_H3_00007_.mp4"></video><figcaption><span>seed 1111120</span><span class="sec">211.3s</span></figcaption></figure>
+        <figure><video controls preload="metadata" src="test_runs/2026-12-05-pilot/M2_Singularity/seed_1111121/MiniMax_H3_00008_.mp4"></video><figcaption><span>seed 1111121</span><span class="sec">211.2s</span></figcaption></figure>
+        <figure><video controls preload="metadata" src="test_runs/2026-12-05-pilot/M2_Singularity/seed_1111122/MiniMax_H3_00009_.mp4"></video><figcaption><span>seed 1111122</span><span class="sec">220.3s</span></figcaption></figure>
+      </div>
+      <div class="rate" data-rate="M2"></div>
+    </div>
+
+    <div class="card" data-model="M3">
+      <header><span class="name">M3 · TriPrism-TurboFusion</span><span class="tag">新 · 下载</span></header>
+      <div class="role">Sulphur3_10ErosMax_SingularityV2_TriPRISM…_int8_convrot ｜ 写实 merge + 8 步加速</div>
+      <div class="vids">
+        <figure><video controls preload="metadata" src="test_runs/2026-12-05-pilot/M3_TriPrism/seed_1111119/MiniMax_H3_00010_.mp4"></video><figcaption><span>seed 1111119</span><span class="sec">300.4s</span></figcaption></figure>
+        <figure><video controls preload="metadata" src="test_runs/2026-12-05-pilot/M3_TriPrism/seed_1111120/MiniMax_H3_00011_.mp4"></video><figcaption><span>seed 1111120</span><span class="sec">290.2s</span></figcaption></figure>
+        <figure><video controls preload="metadata" src="test_runs/2026-12-05-pilot/M3_TriPrism/seed_1111121/MiniMax_H3_00012_.mp4"></video><figcaption><span>seed 1111121</span><span class="sec">300.4s</span></figcaption></figure>
+        <figure><video controls preload="metadata" src="test_runs/2026-12-05-pilot/M3_TriPrism/seed_1111122/MiniMax_H3_00013_.mp4"></video><figcaption><span>seed 1111122</span><span class="sec">290.4s</span></figcaption></figure>
+      </div>
+      <div class="rate" data-rate="M3"></div>
+    </div>
+
+  </div>
+
+  <h2>耗时矩阵（秒）</h2>
+  <table>
+    <tr><th>模型 \ 种子</th><th>1111119</th><th>1111120</th><th>1111121</th><th>1111122</th><th>平均</th></tr>
+    <tr><td><b>M1 XUELUO</b></td><td class="num">281.4</td><td class="num">281.7</td><td class="num">270.4</td><td class="num">280.4</td><td class="num">278.5</td></tr>
+    <tr><td><b>M2 Singularity</b></td><td class="num">212.2</td><td class="num">211.3</td><td class="num">211.2</td><td class="num">220.3</td><td class="num" style="color:var(--accent2)">213.8</td></tr>
+    <tr><td><b>M3 TriPrism</b></td><td class="num">300.4</td><td class="num">290.2</td><td class="num">300.4</td><td class="num">290.4</td><td class="num">295.4</td></tr>
+  </table>
+
+  <h2>评分维度（人工观片用，1–5 分）</h2>
+  <div class="chips">
+    <span class="chip">角色一致性 <b>★★★</b></span>
+    <span class="chip">运动/物理合理 <b>★★★</b></span>
+    <span class="chip">指令遵循 <b>★★</b></span>
+    <span class="chip">画质与伪影 <b>★★</b></span>
+    <span class="chip">可直接出稿率 <b>★★</b></span>
+  </div>
+  <div class="note">卡片下方的星级可在页面上点选打分（仅保存在本机浏览器 localStorage，用于边看边记）。</div>
+
+  <footer>
+    <div>数据来源：_pilot_log.jsonl（21 条执行记录）｜ 归档：test_runs/2026-12-05-pilot/ ｜ 计划书：MiniMax-H3-底模对照测试计划.md</div>
+    <div style="margin-top:6px">过程备注：首轮 M2/M3 因大文件下载静默损坏而报错，经 SHA256 校验发现并重下替换后续跑（详见计划书第 9 节）；M1 的「冒烟 / 复现」两条为同参数重复运行，可用于观察同种子一致性。</div>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  // 模型筛选
+  var btns = document.querySelectorAll('#filters button');
+  var cards = document.querySelectorAll('.card');
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      btns.forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      var m = b.getAttribute('data-m');
+      cards.forEach(function (c) {
+        c.classList.toggle('hidden', m !== 'all' && c.getAttribute('data-model') !== m);
+      });
+    });
+  });
+
+  // 边看边打分（localStorage）
+  var dims = ['角色一致性', '运动/物理', '指令遵循', '画质', '出稿率'];
+  var store = {};
+  try { store = JSON.parse(localStorage.getItem('h3_ab_rate') || '{}'); } catch (e) { store = {}; }
+
+  function render(box) {
+    var model = box.getAttribute('data-rate');
+    if (!store[model]) store[model] = {};
+    var html = '<div>为本模型打分：</div>';
+    dims.forEach(function (d) {
+      var v = store[model][d] || 0;
+      var stars = '';
+      for (var i = 1; i <= 5; i++) {
+        stars += '<span class="' + (i <= v ? 'lit' : '') + '" data-m="' + model + '" data-d="' + d + '" data-i="' + i + '">★</span>';
+      }
+      html += '<div class="row"><span style="width:90px">' + d + '</span><span class="stars">' + stars + '</span></div>';
+    });
+    box.innerHTML = html;
+  }
+
+  document.querySelectorAll('.rate').forEach(render);
+
+  document.body.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.tagName === 'SPAN' && t.getAttribute('data-m')) {
+      store[t.getAttribute('data-m')][t.getAttribute('data-d')] = parseInt(t.getAttribute('data-i'), 10);
+      try { localStorage.setItem('h3_ab_rate', JSON.stringify(store)); } catch (e2) {}
+      document.querySelectorAll('.rate').forEach(render);
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -20,6 +20,21 @@
 | `probe.py` | **补充验证**：只针对 1~2 个用例，临时改动**另一个维度**（如 steps 25→50）来定位根因 | `python probe.py` | 出现"整组都异常"时，判定是调度器本身的问题还是步数不足 |
 | `cfg_probe.py` | cfg × 负向提示词 探针（cfg∈{1,2,4} × 负向∈{空,有}） | `python cfg_probe.py` | 验证 cfg 与负向提示词的相互作用 |
 
+### 视频时长档位（E4，适配器驱动）
+
+`run_durations.py` 是**模型无关**的时长/分辨率档位跑测器：新增视频模型 = 在 `adapters.json` 加一条，本体零改动。帧数按适配器的网格规则换算（H3 = 17k+5 @24fps，5s→124 帧），显存不足按 `lib_vram` 自动降档重跑。
+
+```bat
+run.bat dur --list
+run.bat dur --adapter minimax_h3_t2v --dry-run --only 5s_1344x768
+run.bat dur --adapter minimax_h3_i2v --image frame.png --prompt-file shot-prompt.txt --only 5s_1344x768
+```
+
+- **i2v 首帧（2026-12-05）**：`--image` 指定的图片会复制进 `image.input_dir`（默认 ComfyUI `input/`），文件名统一为 `vid_<原名>_<sha1前8位>.<ext>`，同名不同内容不会互相覆盖；`--input-dir` 可临时改目标目录。`dry-run` 不复制、不写盘。
+- **首帧要求**：PNG/JPG 原样复制，不做像素改写；RGBA 参考图请先 flatten 到白底（透明底会被合成为黑底）。
+- **i2v 提示词（2026-12-05）**：i2v 工作流容器里的 prompt 常为空，`prompt_fallback` 会取子图模板默认值（当前模板是透明游戏鼠标广告），不是镜头文案。正式跑请用 `--prompt` 或 `--prompt-file` 覆盖 `MiniMaxH3ImageToVideo#104.prompt`；镜头清单的 `prompt` 字段可写成 txt 后传 `--prompt-file`。
+- **图像链路依赖 flatten 规则6**：顶层 `LoadImage → 容器 first_frame` 这类无 widget 数据口，必须由 `flatten.py` 接进子图内部节点，否则提交后会静默退化成 t2v。
+
 ## 日志格式（v2，2026-10-11）
 
 `run_models.py` / `run_combos.py` 的跑测日志改为**双文件**（见 `logutil.py`）：

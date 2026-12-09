@@ -40,6 +40,7 @@ python -X utf8 "01_工作流扁平化/workflow_lint.py" "07_样例输出与数�
 6. **类型守卫**：注入前比较「目标输入原有值」与「容器给的值」类型；若原本是数值而容器给了非数值字符串，就不注入、保留原值并打印 `[flatten 警告]`。这条是为应对**损坏的工作流文件**（实测 `flux.1-dev.json` 的 `height` 位置被塞进过一个模型文件名）。
 7. **容器 `widgets_values` 可能是 `sg.inputs` 全序**（2026-10-19 实测 MOSS-Image 官方模板）：容器 `inputs` 只列了 9 个提升项，而 `widgets_values` 是 14 项全序——`seed`/`steps`/`cfg`/`sampler_name`/`scheduler` 虽以 `-10` 连线提升，前端仍把回退值按 `sg.inputs` 顺序写进数组。旧逻辑按「只算带 widget 标记的输入」游标索引，从第一个非 widget 输入起整体错位，症状：`unet_name` 拿到 `steps=25`、`vae_name` 拿到 `sampler='er_sde'`、`ComfySwitchNode.switch` 拿到 `seed`。现按「长度相等且存在非 widget 输入 → 按 i 全序取」判据区分两种序列化形态。
 8. **内部节点必填项补全**：模板导出的节点 `inputs` 只列被提升/被连线的口，未提升的 widget 值只存在于 `widgets_values_named`。仅遍历 `inputs` 会丢掉 `weight_dtype`/`type`/`device`/`batch_size`/`double_layers` 等必填项，提交时报 `required_input_missing`。现按命名表补全，并剔除 `control_after_generate`/`fixed` 这类前端辅助键（它们不是 API 输入）。
+9. **顶层节点 → 容器「无 widget 数据口」必须接线**（2026-12-05 修复）：`first_frame`/`last_frame` 这类 IMAGE 口不占 positional，旧逻辑只渲染 widget 值，导致 `LoadImage` 被可达性裁掉、内部节点缺少 `first_frame`——i2v 提交后**静默退化成 t2v**。现把外部源接到内部节点对应 slot，源节点随可达性保留；带 `widget` 标记的口仍只走 positional 烘焙（避免把 `ResolutionSelector`/`Primitive*` 拉回图里，与档位覆盖打架）。
 
 ## 使用注意
 - 提交前先做**单组校验**：`POST /prompt` 的响应里 `node_errors` 为空才算通。

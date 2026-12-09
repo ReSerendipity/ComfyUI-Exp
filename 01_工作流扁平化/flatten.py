@@ -13,6 +13,9 @@
      其 (origin_id, origin_slot) 即容器第 j 个输出的来源
   4. mode==4 = bypass：删除该节点，其下游接到其上游
   5. 只保留从 Save*/Preview* 反向可达的节点
+  6. 顶层节点 → 容器的**无 widget 数据口**（IMAGE/VIDEO/MASK 等）：把外部源接进内部
+     节点对应输入，源节点因可达性被保留（2026-12-05 修复：i2v 的 LoadImage→first_frame
+     此前被静默丢弃，提交后退化成 t2v）。带 widget 的口仍按 positional 烘焙，不接线。
 """
 import os
 import json
@@ -189,6 +192,35 @@ def flatten(path, overrides=None):
                         ext_out[(c["id"], j)] = [nid(c["type"], l["origin_id"]), l["origin_slot"]]
 
     # 顶层连线
+    cont_by_id = {c["id"]: c for c in conts}
+
+    def _wire_external_container_input(l, c):
+        """顶层源 → 容器无 widget 数据口：接到内部节点的对应 slot。
+
+        只处理 IMAGE/VIDEO/MASK 这类真实数据链；widget 口（width/height/prompt/模型名）
+        继续走 positional 烘焙值——否则 ResolutionSelector / Primitive* 会被拉回图里，
+        与跑测器的档位覆盖互相打架（API 里连线优先于字面值）。
+        """
+        cin = c.get("inputs", [])
+        slot = l["target_slot"]
+        if slot >= len(cin) or "widget" in cin[slot]:
+            return
+        sg = sg_defs.get(c.get("type"), {})
+        if l["origin_id"] in cont_ids:
+            src = ext_out.get((l["origin_id"], l["origin_slot"]))
+        else:
+            s = nid("__top__", l["origin_id"])
+            src = [s, l["origin_slot"]] if s else None
+        if not src or not src[0]:
+            return
+        for raw_sg in sg.get("links", []):
+            sl = _link(raw_sg)
+            if not sl or sl["origin_id"] != -10 or sl["origin_slot"] != slot:
+                continue
+            tid = nid(c.get("type"), sl["target_id"])
+            if tid in nodes:
+                links.setdefault(tid, {})[sl["target_slot"]] = list(src)
+
     for raw in w.get("links", []):
         l = _link(raw)
         if not l:
@@ -198,6 +230,8 @@ def flatten(path, overrides=None):
             t = nid("__top__", l["target_id"])
             if src and src[0] and t:
                 links.setdefault(t, {})[l["target_slot"]] = list(src)
+        elif l["target_id"] in cont_by_id:
+            _wire_external_container_input(l, cont_by_id[l["target_id"]])
         else:
             s, t = nid("__top__", l["origin_id"]), nid("__top__", l["target_id"])
             if s and t:

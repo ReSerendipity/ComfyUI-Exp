@@ -1,11 +1,11 @@
-# ComfyUI-Experiment-Toolbox 总览与脚本索引
+# ComfyUI-Exp 总览与脚本索引
 
 > 适用范围：编号产线 `01`–`07`；`08`–`11` 作为相邻能力列出。本仓是 ComfyUI 之外的脚本工具箱，不是自定义节点插件。
 
 ## 1. 目录职责树
 
 ```text
-ComfyUI-Experiment-Toolbox/
+ComfyUI-Exp/
 ├── run.py / run.bat             统一入口与 Windows 启动器
 ├── 01_工作流扁平化/             UI/子图工作流 → API prompt、反向 UI 转换、离线拓扑体检
 ├── 02_调度器sigma分析/          模型 × 调度器 σ 曲线与风险矩阵
@@ -18,6 +18,7 @@ ComfyUI-Experiment-Toolbox/
 ├── 09_Web面板/                  本机浏览器入口，复用 01–04 能力
 ├── 10_模型家族横评/             同底座权重横评、台账、门禁、趋势与质检
 ├── 11_版式化文生图/             提示词结构驱动的版式与短篇漫画产线
+├── 12_工作流库/                 三族可运行 UI 格式工作流原件副本（minimaxh3 / moss / qwen2.1）
 ├── tests/                       纯标准库 unittest
 └── docs/                        契约、贡献、发布与索引文档
 ```

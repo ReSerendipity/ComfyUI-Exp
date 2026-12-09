@@ -1,14 +1,14 @@
 <div align="center">
 
-# ComfyUI Experiment Toolbox
+# ComfyUI-Exp
 
 **ComfyUI 采样器/调度器受控实验 + 工作流结构改造工具箱**
 A two-track **script toolbox + zero-dependency Web panel** that drives one local ComfyUI — **not a ComfyUI custom-node plugin**.
 
-[![CI](https://github.com/ReSerendipity/ComfyUI-Experiment-Toolbox/actions/workflows/ci.yml/badge.svg)](https://github.com/ReSerendipity/ComfyUI-Experiment-Toolbox/actions/workflows/ci.yml)
+[![CI](https://github.com/ReSerendipity/ComfyUI-Exp/actions/workflows/ci.yml/badge.svg)](https://github.com/ReSerendipity/ComfyUI-Exp/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
-[![Last commit](https://img.shields.io/github/last-commit/ReSerendipity/ComfyUI-Experiment-Toolbox)](https://github.com/ReSerendipity/ComfyUI-Experiment-Toolbox/commits/main)
+[![Last commit](https://img.shields.io/github/last-commit/ReSerendipity/ComfyUI-Exp)](https://github.com/ReSerendipity/ComfyUI-Exp/commits/main)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](#-参与方式)
 
 [中文](#中文) · [English](#english)
@@ -46,15 +46,15 @@ A two-track **script toolbox + zero-dependency Web panel** that drives one local
 
 **① ComfyUI 画布** —— 已配置参数的 KSampler 工作流（UNET/CLIP/VAE 加载器 → 正负向提示词 → K采样器 → VAE解码 → 保存图像），节点已连线、参数已填：
 
-![ComfyUI 画布](docs/assets/readme-comfyui-experiment-toolbox-1-20261026.png)
+![ComfyUI 画布](docs/assets/readme-comfyui-exp-1-20261026.png)
 
 **② σ 风险矩阵** —— 7 模型 × 9 调度器离线判定（高危/注意/安全），不跑图：
 
-![σ 风险矩阵](https://gcore.jsdelivr.net/gh/ReSerendipity/ComfyUI-Experiment-Toolbox@main/docs/assets/readme-comfyui-experiment-toolbox-2.png)
+![σ 风险矩阵](https://gcore.jsdelivr.net/gh/ReSerendipity/ComfyUI-Exp@main/docs/assets/readme-comfyui-exp-2.png)
 
 **③ 受控跑测** —— 勾选工作流 + 组合（采样器/调度器/steps/cfg 留空 = 用当前值），固定提示词与种子：
 
-![受控跑测](https://gcore.jsdelivr.net/gh/ReSerendipity/ComfyUI-Experiment-Toolbox@main/docs/assets/readme-comfyui-experiment-toolbox-3.png)
+![受控跑测](https://gcore.jsdelivr.net/gh/ReSerendipity/ComfyUI-Exp@main/docs/assets/readme-comfyui-exp-3.png)
 
 **④ 结果分析** —— 客观指标 + 与 base 基线相似度：
 
@@ -194,15 +194,15 @@ A script toolbox built around **one local ComfyUI installation**: two pipelines 
 
 **① ComfyUI canvas** — a configured KSampler workflow (UNET/CLIP/VAE loaders → positive/negative prompt → KSampler → VAEDecode → SaveImage), nodes wired and parameters filled:
 
-![ComfyUI canvas](docs/assets/readme-comfyui-experiment-toolbox-1-20261026.png)
+![ComfyUI canvas](docs/assets/readme-comfyui-exp-1-20261026.png)
 
 **② σ risk matrix** — 7 models × 9 schedulers judged offline (high / caution / safe), no image generation:
 
-![sigma risk matrix](https://gcore.jsdelivr.net/gh/ReSerendipity/ComfyUI-Experiment-Toolbox@main/docs/assets/readme-comfyui-experiment-toolbox-2.png)
+![sigma risk matrix](https://gcore.jsdelivr.net/gh/ReSerendipity/ComfyUI-Exp@main/docs/assets/readme-comfyui-exp-2.png)
 
 **③ Controlled run** — pick workflows + combos (sampler/scheduler/steps/cfg left blank = keep current value), fixed prompt and seed:
 
-![controlled run](https://gcore.jsdelivr.net/gh/ReSerendipity/ComfyUI-Experiment-Toolbox@main/docs/assets/readme-comfyui-experiment-toolbox-3.png)
+![controlled run](https://gcore.jsdelivr.net/gh/ReSerendipity/ComfyUI-Exp@main/docs/assets/readme-comfyui-exp-3.png)
 
 **④ Result analysis** — objective metrics + similarity to the base baseline:
 
@@ -315,7 +315,7 @@ It is not a one-line edit. `%USERPROFILE%` only keeps literal absolute paths out
 ## 目录导览 / Directory map
 
 ```
-ComfyUI-Experiment-Toolbox/
+ComfyUI-Exp/
 ├── README.md                  ← this file
 ├── run.py / run.bat / start.bat  ★ single entry (22 subcommands + pipeline / full)
 ├── requirements-lock.txt      ← pinned third-party deps (numpy / Pillow)
@@ -330,6 +330,7 @@ ComfyUI-Experiment-Toolbox/
 ├── 09_Web面板/                ★ browser UI: 4 pages, port 8189, zero deps
 ├── 10_模型家族横评/           ★ same-arch cross-check (dedup/ledger/resume/gate/reconcile/trend/QC/closed-loop)
 ├── 11_版式化文生图/           ★ layout-conditioned T2I: 10 layout skeletons + API driver + short manga
+├── 12_工作流库/               ★ runnable UI-format workflow originals: minimaxh3 (API) · moss · qwen2.1
 ├── 99_归档/                   pre-merge old READMEs and deduped duplicates
 ├── tests/                    stdlib unit tests (wired into CI)
 └── docs/                      README · INDEX · CONTRIBUTING · release-governance · agent-contract · SCRIPT_INDEX

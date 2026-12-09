@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiniMax-H3 阶段二 · 参考图角色一致性对照</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --line:#2a2f3a;
+    --txt:#e6e9ef; --muted:#9aa3b2; --accent:#5b8cff; --accent2:#38d39f; --warn:#ffb454;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+  h1{font-size:24px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+  h2{font-size:16px;margin:26px 0 12px;border-left:3px solid var(--accent);padding-left:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;
+        padding:4px 12px;font-size:12px;color:var(--muted)}
+  .chip b{color:var(--txt)}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:var(--muted);font-weight:600;background:var(--panel2)}
+  td.num{font-variant-numeric:tabular-nums}
+  .ref{display:flex;gap:16px;align-items:flex-start;background:var(--panel);
+       border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}
+  .ref img{width:170px;border-radius:10px;border:1px solid var(--line);background:#000}
+  .ref .meta{flex:1;font-size:13px;color:var(--muted)}
+  .ref .meta code{background:var(--panel2);border:1px solid var(--line);border-radius:6px;
+                  padding:2px 6px;font-size:12px;color:var(--txt)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .card header{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .card .name{font-size:16px;font-weight:700}
+  .card .tag{font-size:11px;color:var(--muted);background:var(--panel2);
+             border:1px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap}
+  .card .role{font-size:12px;color:var(--muted);margin:6px 0 4px}
+  .vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+  figure{margin:0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  video{width:100%;display:block;background:#000;aspect-ratio:16/9}
+  figcaption{font-size:11px;color:var(--muted);padding:6px 8px;display:flex;justify-content:space-between}
+  figcaption .sec{color:var(--accent2)}
+  .bar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden;margin-top:8px}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .note{font-size:12px;color:var(--muted);margin-top:10px}
+  footer{margin-top:30px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>阶段二 · 参考图 → 视频：角色一致性对照</h1>
+  <div class="sub">r2v 链路 ｜ 2026-12-06 ｜ ComfyUI 0.46.0 ｜ RTX 5070 Ti Laptop ｜ 立绘来源 AI-Girls-Assets / minimax_front.png</div>
+
+  <div class="chips">
+    <span class="chip">参考图注入 <b>&lt;Picture 1&gt;（+ Picture 2 同图）</b></span>
+    <span class="chip">档位 <b>5s · 1344×768 · 124 帧</b></span>
+    <span class="chip">采样 <b>8 步 res_multistep / simple</b></span>
+    <span class="chip">TE <b>Qwen3-VL-32B Heretic INT8</b></span>
+    <span class="chip">VAE <b>video_fp16 + audio_fp32</b></span>
+    <span class="chip">种子 <b>1111119</b></span>
+    <span class="chip">变量 <b>DiT × {裸 ref2va, +角色替换 LoRA@1.0}</b></span>
+  </div>
+
+  <div class="ref">
+    <img src="test_runs/2026-12-05-s2/ref/minimax_front.png" alt="参考立绘 minimax_front">
+    <div class="meta">
+      <b>目标角色：</b>MiniMax 娘（AI-Girls-Assets 立绘）<br>
+      <b>提示词：</b><code>The character in &lt;Picture 1&gt; stands under a neon sign on a rainy night street, turning her head to look back over her shoulder with a gentle smile, wet pavement reflecting colorful neon lights, eye-level camera with a slow push-in, gentle rain, ambient city sounds and soft rain noise, anime film style</code><br><br>
+      <b>看点：</b>画面中的角色是否在五官/发型/服装上与立绘一致；同一模型在「裸 ref2va」与「+角色替换 LoRA」之间，参考图还原度有没有差别。
+    </div>
+  </div>
+
+  <h2>耗时（秒）</h2>
+  <table>
+    <tr><th>模型</th><th>C1 裸 ref2va</th><th>C2 +角色替换 LoRA</th><th>平均</th><th style="width:200px">相对速度</th></tr>
+    <tr><td><b>M3 TriPrism</b></td><td class="num">570.7</td><td class="num">570.6</td><td class="num" style="color:var(--accent2)">570.7</td><td><div class="bar"><i style="width:86%"></i></div></td></tr>
+    <tr><td><b>M2 Singularity</b></td><td class="num">580.7</td><td class="num">590.7</td><td class="num">585.7</td><td><div class="bar"><i style="width:88%"></i></div></td></tr>
+    <tr><td><b>M1 XUELUO</b> <span class="tag">现有</span></td><td class="num">660.9</td><td class="num">661.1</td><td class="num">661.0</td><td><div class="bar"><i style="width:100%"></i></div></td></tr>
+  </table>
+  <div class="note">※ r2v 链路下单片约 10~11 分钟（参考图 token 每步参与注意力）；加角色替换 LoRA 的额外开销 ≤10s，可忽略。排序与阶段一 t2v 不同（t2v：M2 &lt; M1 &lt; M3），说明速度差受链路形态影响，不能只看单一场景。</div>
+
+  <h2>逐片段对比（点击播放）</h2>
+  <div class="grid">
+
+    <div class="card">
+      <header><span class="name">M1 · XUELUO</span><span class="tag">现有</span></header>
+      <div class="role">ref2va 特调 · 参考图一致性向 ｜ 平均 661.0s</div>
+      <div class="vids">
+        <figure><video controls preload="metadata" src="test_runs/2026-12-05-s2/M1_XUELUO/C1_bare/seed_1111119/MiniMax_H3_00004_.mp4"></video><figcaption><span>C1 裸 ref2va</span><span class="sec">660.9s</span></figcaption></figure>
+        <figure><video controls preload="metadata" src="test_runs/2026-12-05-s2/M1_XUELUO/C2_charswap/seed_1111119/MiniMax_H3_00005_.mp4"></video><figcaption><span>C2 +角色替换</span><span class="sec">661.1s</span></figcaption></figure>
+      </div>
+    </div>
+
+    <div class="card">
+      <header><span class="name">M2 · Singularity v1.3</span><span class="tag">新</span></header>
+      <div class="role">ref2va 通用特调 ｜ 平均 585.7s</div>
+      <div class="vids">
+        <figure><video controls preload="metadata" src="test_runs/2026-12-05-s2/M2_Singularity/C1_bare/seed_1111119/MiniMax_H3_00006_.mp4"></video><figcaption><span>C1 裸 ref2va</span><span class="sec">580.7s</span></figcaption></figure>
+        <figure><video controls preload="metadata" src="test_runs/2026-12-05-s2/M2_Singularity/C2_charswap/seed_1111119/MiniMax_H3_00007_.mp4"></video><figcaption><span>C2 +角色替换</span><span class="sec">590.7s</span></figcaption></figure>
+      </div>
+    </div>
+
+    <div class="card">
+      <header><span class="name">M3 · TriPrism-TurboFusion</span><span class="tag">新</span></header>
+      <div class="role">写实 merge + 8 步 Turbo ｜ 平均 570.7s</div>
+      <div class="vids">
+        <figure><video controls preload="metadata" src="test_runs/2026-12-05-s2/M3_TriPrism/C1_bare/seed_1111119/MiniMax_H3_00008_.mp4"></video><figcaption><span>C1 裸 ref2va</span><span class="sec">570.7s</span></figcaption></figure>
+        <figure><video controls preload="metadata" src="test_runs/2026-12-05-s2/M3_TriPrism/C2_charswap/seed_1111119/MiniMax_H3_00009_.mp4"></video><figcaption><span>C2 +角色替换</span><span class="sec">570.6s</span></figcaption></figure>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <div>数据：_pilot_s2_log.jsonl ｜ 归档：test_runs/2026-12-05-s2/&lt;模型&gt;/&lt;配置&gt;/seed_1111119/</div>
+    <div style="margin-top:6px">上一阶段（t2v 裸测）：<a href="MiniMax-H3-AB-pilot-report.html">MiniMax-H3-AB-pilot-report.html</a> ｜ 计划书：MiniMax-H3-底模对照测试计划.md</div>
+  </footer>
+
+</div>
+</body>
+</html>

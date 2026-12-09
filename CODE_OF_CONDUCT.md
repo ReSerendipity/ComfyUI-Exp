@@ -1,4 +1,4 @@
-# 行为准则 — ComfyUI-Experiment-Toolbox
+# 行为准则 — ComfyUI-Exp
 
 ## 我们的承诺
 

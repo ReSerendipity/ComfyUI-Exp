@@ -1,4 +1,4 @@
-# comfyui-experiment-toolbox: minimal Python CI
+# comfyui-exp: minimal Python CI
 # 步骤：语法编译 → 锁文件可解析 → 三个纯标准库门禁 selftest → 结构轨样本验收 → 公开仓路径红线自检
 # 注意：本 CI 不 import comfy.*（runner 上没有 ComfyUI 环境），只跑纯标准库的门禁自检。
 # 2026-10-16 E1~E8：门禁扩至 ⑪（⑧ 视频质检 / ⑨ 趋势回归 / ⑩ 显存档位 / ⑪ 变体闭环）。

@@ -12,7 +12,7 @@
       "flags": {},
       "order": 2,
       "mode": 0,
-      "properties": {"aux_id": "ComfyUI-Experiment-Toolbox/sanitized-sample"},
+      "properties": {"aux_id": "ComfyUI-Exp/sanitized-sample"},
       "inputs": [
         {"label": "width", "name": "width", "type": "INT", "link": 1},
         {"label": "height", "name": "height", "type": "INT", "link": 2},

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiniMax-H3 阶段三B · 官方 embeddings 对照</title>
+<style>
+  :root{--bg:#0f1115;--panel:#171a21;--panel2:#1e222b;--line:#2a2f3a;--txt:#e6e9ef;--muted:#9aa3b2;--accent:#5b8cff;--accent2:#38d39f}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+  h1{font-size:24px;margin:0 0 4px}.sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+  h2{font-size:16px;margin:26px 0 12px;border-left:3px solid var(--accent);padding-left:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12px;color:var(--muted)}
+  .chip b{color:var(--txt)}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:var(--muted);font-weight:600;background:var(--panel2)}td.num{font-variant-numeric:tabular-nums}
+  figure{margin:0;background:var(--panel2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  video{width:100%;display:block;background:#000;aspect-ratio:16/9}
+  img{width:100%;display:block;background:#000;aspect-ratio:16/9;object-fit:cover}
+  figcaption{font-size:11px;color:var(--muted);padding:5px 8px;display:flex;justify-content:space-between}
+  figcaption .sec{color:var(--accent2)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .card header{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .card .name{font-size:15px;font-weight:700}
+  .note{font-size:12px;color:var(--muted);margin-top:10px}
+  footer{margin-top:30px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>阶段三B · 官方 embeddings 构图控制对照</h1>
+  <div class="sub">r2v ｜ M1 XUELUO ｜ 5s·1344×768·8步 ｜ 同一提示词，仅追加 embedding token ｜ seed 1111119</div>
+
+  <div class="chips">
+    <span class="chip"><b>E0 无 embedding</b></span>
+    <span class="chip"><b>E1 embedding:minimaxh3_kiss_camera</b></span>
+    <span class="chip"><b>E2 embedding:minimaxh3_bullet_time</b></span>
+  </div>
+
+  <h2>耗时与效果（秒）</h2>
+  <table>
+    <tr><th>变体</th><th>耗时</th><th>构图取向（抽帧观察）</th></tr>
+    <tr><td>E0 无</td><td class="num">570.7</td><td>近景侧身回眸</td></tr>
+    <tr><td>E1 kiss_camera</td><td class="num">590.8</td><td>大远景、街道纵深展开（角色占比小）</td></tr>
+    <tr><td>E2 bullet_time</td><td class="num">620.8</td><td>全景 + 人群环绕式纵深</td></tr>
+  </table>
+  <div class="note">※ 三个变体都忠实引用了参考图角色；embedding 对<b>构图/运镜影响显著且方向可辨</b>——官方 embedding 是有效的分镜控制手段，与底模关系小。</div>
+
+  <h2>逐变体（中间帧 + 视频）</h2>
+  <div class="grid">
+    <div class="card"><header><span class="name">E0 · 无</span><span>570.7s</span></header>
+      <figure><img src="test_runs/2026-12-06-s4/_frames/E0_none/f2.5.jpg" alt=""><figcaption><span>无 embedding</span></figcaption></figure>
+      <figure style="margin-top:8px"><video controls preload="metadata" src="test_runs/2026-12-06-s4/M1_XUELUO/E0_none/seed_1111119/MiniMax_H3_00013_.mp4"></video></figure>
+    </div>
+    <div class="card"><header><span class="name">E1 · kiss_camera</span><span>590.8s</span></header>
+      <figure><img src="test_runs/2026-12-06-s4/_frames/E1_kiss_camera/f2.5.jpg" alt=""><figcaption><span>kiss_camera</span></figcaption></figure>
+      <figure style="margin-top:8px"><video controls preload="metadata" src="test_runs/2026-12-06-s4/M1_XUELUO/E1_kiss_camera/seed_1111119/MiniMax_H3_00014_.mp4"></video></figure>
+    </div>
+    <div class="card"><header><span class="name">E2 · bullet_time</span><span>620.8s</span></header>
+      <figure><img src="test_runs/2026-12-06-s4/_frames/E2_bullet_time/f2.5.jpg" alt=""><figcaption><span>bullet_time</span></figcaption></figure>
+      <figure style="margin-top:8px"><video controls preload="metadata" src="test_runs/2026-12-06-s4/M1_XUELUO/E2_bullet_time/seed_1111119/MiniMax_H3_00015_.mp4"></video></figure>
+    </div>
+  </div>
+
+  <footer>
+    <div>数据：_pilot_s4_log.jsonl ｜ 归档：test_runs/2026-12-06-s4/ ｜ 其他：<a href="MiniMax-H3-S6-pressure-report.html">阶段三C</a> · <a href="MiniMax-H3-S3-report.html">三A</a></div>
+  </footer>
+</div>
+</body>
+</html>

@@ -33,8 +33,8 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          ARCHIVE="ComfyUI-Experiment-Toolbox-${TAG}.tar.gz"
-          git archive --format=tar.gz --prefix="ComfyUI-Experiment-Toolbox-${TAG}/" -o "${ARCHIVE}" HEAD
+          ARCHIVE="ComfyUI-Exp-${TAG}.tar.gz"
+          git archive --format=tar.gz --prefix="ComfyUI-Exp-${TAG}/" -o "${ARCHIVE}" HEAD
           sha256sum "${ARCHIVE}" > SHA256SUMS.txt
           gh release create "$TAG" --generate-notes
           gh release upload "$TAG" "${ARCHIVE}" SHA256SUMS.txt

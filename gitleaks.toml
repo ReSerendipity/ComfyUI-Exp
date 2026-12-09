@@ -1,4 +1,4 @@
-# ComfyUI-Experiment-Toolbox gitleaks 配置
+# ComfyUI-Exp gitleaks 配置
 # 基于官方默认规则扩展（useDefault = true 保留全部内置检测规则），
 # 保证本地/CI 扫描口径与家族其他仓库一致。
 #

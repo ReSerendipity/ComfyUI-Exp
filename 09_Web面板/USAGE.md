@@ -77,7 +77,7 @@
 
 ```powershell
 # 1) 起面板（不弹浏览器，先看日志）
-cd "$env:USERPROFILE\APP\repository\ComfyUI-Experiment-Toolbox"
+cd "$env:USERPROFILE\APP\repository\ComfyUI-Exp"
 .\run.bat panel --no-browser
 
 # 2) 浏览器打开

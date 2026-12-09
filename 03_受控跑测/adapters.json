@@ -36,6 +36,51 @@
     "_log_dir_why": "沿用 2026-10-14 起的历史日志目录，不破坏既有 JSONL 追加链"
   },
 
+  "minimax_h3_i2v": {
+    "label": "MiniMax H3 i2v（首帧驱动，17k+5 网格，24fps）",
+    "workflow": "%USERPROFILE%\\APP\\ComfyUI-aki-v3.2\\ComfyUI\\user\\default\\workflows\\Video\\video_minimax_h3_i2v.json",
+    "fps": 24,
+    "frames_rule": {"type": "grid", "k": 17, "offset": 5, "min": 5},
+    "nodes": {"i2v": 104, "clip": 13, "unet": 6},
+    "image": {
+      "node": 114,
+      "field": "image",
+      "required": true,
+      "input_dir": "%USERPROFILE%\\APP\\ComfyUI-aki-v3.2\\ComfyUI\\input"
+    },
+    "_image_note": "114=顶层 LoadImage；flatten 规则6 把它接到子图 104.first_frame。运行前用 --image 指定首帧（RGBA 先 flatten 到白底），跑测器复制进 ComfyUI input 并换唯一名，不覆盖原文件。",
+    "defaults": {
+      "te": "MiniMax-H3\\qwen3vl_32b_h3_ultra_uncensored_heretic_int8_convrot.safetensors",
+      "dit": "MiniMax-H3\\10Eros_Max_h3_TURBO-hybrid_beta5_int8.safetensors",
+      "_why": "与 t2v 同口径：模板写死的 FL2VA_pruned / abliterated_nvfp4 不在磁盘，不覆盖会 loader_missing"
+    },
+    "fill_hidden": [
+      {
+        "class_type": "RTXVideoSuperResolution",
+        "inputs": {"strength": 1.0, "image_encoding": "8-bit RGB"},
+        "_why": "UI 在 resize_type=scale 时条件隐藏这两个参数，工作流未序列化，而 API 视为 required"
+      }
+    ],
+    "prompt_fallback": {
+      "node_type": "MiniMaxH3ImageToVideo",
+      "widget": "prompt",
+      "_why": "仅当容器 prompt 为空时回退子图原值；i2v 模板容器自带成片提示词，回退不会覆盖"
+    },
+    "combos": [
+      {"tag": "5s_1344x768",  "duration": 5.0,  "width": 1344, "height": 768, "note": "基线档：首帧 1344×768 全配置可跑"},
+      {"tag": "8s_1344x768",  "duration": 8.0,  "width": 1344, "height": 768, "note": "1344×768 的显存上限档"},
+      {"tag": "10s_1152x640", "duration": 10.0, "width": 1152, "height": 640, "note": "10s 起需降分辨率至 1152×640"},
+      {"tag": "11s_960x544",  "duration": 11.0, "width": 960,  "height": 544, "note": "11s 需再降至 960×544"},
+      {"tag": "15s_960x544",  "duration": 15.0, "width": 960,  "height": 544, "note": "模型标称上限 15s，仍为 960×544"},
+      {"tag": "5s_768x1344",  "duration": 5.0,  "width": 768,  "height": 1344, "note": "竖屏基线：像素数与 5s_1344x768 相同，显存预算沿用；2026-12-05 未单独实测方向差异"},
+      {"tag": "8s_768x1344",  "duration": 8.0,  "width": 768,  "height": 1344, "note": "竖屏 8s 上限档（同像素数）"},
+      {"tag": "10s_640x1152", "duration": 10.0, "width": 640,  "height": 1152, "note": "竖屏 10s 降档"},
+      {"tag": "11s_544x960",  "duration": 11.0, "width": 544,  "height": 960,  "note": "竖屏 11s 降档"},
+      {"tag": "15s_544x960",  "duration": 15.0, "width": 544,  "height": 960,  "note": "竖屏标称上限 15s"}
+    ],
+    "log_dir": "h3_i2v_duration_logs"
+  },
+
   "ltxv_demo": {
     "label": "LTX-Video 示例（8k+1 网格，16fps）——仅用于验证帧数换算式可插拔",
     "example_only": true,

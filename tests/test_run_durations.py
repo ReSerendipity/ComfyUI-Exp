@@ -6,6 +6,7 @@
 """
 import os
 import sys
+import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -14,6 +15,9 @@ sys.path.insert(0, os.path.join(ROOT, "03_受控跑测"))
 sys.path.insert(0, os.path.join(ROOT, "01_工作流扁平化"))
 
 import run_durations  # noqa: E402
+
+WF_I2V = os.path.expandvars(
+    r"%USERPROFILE%\APP\ComfyUI-aki-v3.2\ComfyUI\user\default\workflows\Video\video_minimax_h3_i2v.json")
 
 
 class AdapterLoading(unittest.TestCase):
@@ -55,6 +59,69 @@ class FramesRule(unittest.TestCase):
     def test_min_floor_applies(self):
         ad = {"fps": 24, "frames_rule": {"type": "grid", "k": 17, "offset": 5, "min": 5}}
         self.assertEqual(run_durations.frames_for(ad, 0.0), 5)
+
+
+class I2vAdapter(unittest.TestCase):
+    """i2v 适配器：图像口 + 首帧注入（2026-12-05）。"""
+
+    def test_i2v_shape(self):
+        ad = run_durations.load_adapters()["minimax_h3_i2v"]
+        self.assertEqual(ad["nodes"]["i2v"], 104)
+        self.assertEqual(ad["image"]["node"], 114)
+        self.assertTrue(ad["image"]["required"])
+        self.assertEqual(len(run_durations._combos(ad)), 10)   # 16:9 五档 + 9:16 五档
+        self.assertTrue(run_durations.image_spec(ad))
+
+    def test_t2v_has_no_image_spec(self):
+        ad = run_durations.load_adapters()["minimax_h3_t2v"]
+        self.assertIsNone(run_durations.image_spec(ad))
+
+    def test_tier_dims_keeps_orientation(self):
+        """显存阶梯按横屏标定：竖屏档位必须交换长短边，不能把 9:16 改成 16:9。"""
+        self.assertEqual(run_durations.tier_dims(1344, 768, 0), (1344, 768))
+        self.assertEqual(run_durations.tier_dims(768, 1344, 0), (768, 1344))
+        self.assertEqual(run_durations.tier_dims(640, 1152, 1), (640, 1152))
+        self.assertEqual(run_durations.tier_dims(544, 960, 2), (544, 960))
+
+    def test_stage_image_unique_and_idempotent(self):
+        with tempfile.TemporaryDirectory() as td:
+            src = os.path.join(td, "我的 首帧.png")
+            with open(src, "wb") as fh:
+                fh.write(b"fake-png")
+            inp = os.path.join(td, "input")
+            name = run_durations.stage_image(src, inp)
+            self.assertTrue(name.startswith("vid_"))
+            self.assertTrue(name.endswith(".png"))
+            self.assertNotIn(" ", name)                      # 非 ASCII/空格已归一
+            self.assertTrue(os.path.isfile(os.path.join(inp, name)))
+            self.assertEqual(run_durations.stage_image(src, inp), name)   # 幂等，不换名
+            self.assertEqual(os.path.getsize(os.path.join(inp, name)), 8)
+
+
+@unittest.skipUnless(os.path.exists(WF_I2V), "本机无 i2v 工作流（CI 跳过）")
+class I2vBuild(unittest.TestCase):
+    """真实 i2v 工作流：首帧接线 + 档位覆盖 + 容器提示词不被模板默认值覆盖。"""
+
+    def test_first_frame_wired_and_combo_applied(self):
+        ad = run_durations.load_adapters()["minimax_h3_i2v"]
+        api, applied, frames = run_durations.build_api(
+            ad, WF_I2V, ("5s_1344x768", 5.0, 1344, 768, ""),
+            image="vid_frame_abc.png", prompt="P01 empty classroom.")
+        self.assertEqual(frames, 124)
+        self.assertEqual(api["1104"]["inputs"]["first_frame"], ["t114", 0])
+        self.assertEqual(api["t114"]["inputs"]["image"], "vid_frame_abc.png")
+        self.assertEqual(api["1104"]["inputs"]["width"], 1344)
+        self.assertEqual(api["1104"]["inputs"]["height"], 768)
+        self.assertEqual(api["1104"]["inputs"]["length"], 124)
+        self.assertEqual(api["1104"]["inputs"]["prompt"], "P01 empty classroom.")
+        self.assertTrue(applied)
+
+    def test_template_prompt_is_placeholder(self):
+        ad = run_durations.load_adapters()["minimax_h3_i2v"]
+        api, _, _ = run_durations.build_api(
+            ad, WF_I2V, ("5s_1344x768", 5.0, 1344, 768, ""),
+            image="vid_frame_abc.png")
+        self.assertTrue(api["1104"]["inputs"]["prompt"].startswith("Editorial tech product film"))
 
 
 if __name__ == "__main__":

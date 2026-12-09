@@ -1,4 +1,4 @@
-# 安全策略 — ComfyUI-Experiment-Toolbox
+# 安全策略 — ComfyUI-Exp
 
 ## 报告漏洞
 
@@ -7,7 +7,7 @@
 请使用 GitHub 的私密漏洞报告入口：
 
 ```text
-https://github.com/ReSerendipity/ComfyUI-Experiment-Toolbox/security/advisories/new
+https://github.com/ReSerendipity/ComfyUI-Exp/security/advisories/new
 ```
 
 也可在仓库的 **Security** 标签页选择「Report a vulnerability」。

@@ -73,6 +73,72 @@ def write_wf(tmpdir, wf, name="wf.json"):
     return path
 
 
+def container_with_image_input(widget_values=(512, 768), wire_widget=False):
+    """顶层 LoadImage → 容器无 widget 的 first_frame 口 → 子图内 ImageScale。
+
+    i2v 的最小等价结构：外部图像链必须接进内部节点，且 LoadImage 不能被可达性裁剪。
+    wire_widget=True 时额外验证「widget 口不接线」：PrimitiveInt 顶到 width 口，
+    仍应按 positional 值烘焙、且 PrimitiveInt 被裁掉。
+    """
+    wf = {
+        "nodes": [
+            {"id": 1, "type": SG_ID, "mode": 0,
+             "inputs": [
+                 {"name": "first_frame", "type": "IMAGE", "link": 301},
+                 {"name": "width", "type": "INT", "widget": {"name": "width"}},
+                 {"name": "height", "type": "INT", "widget": {"name": "height"}},
+             ],
+             "outputs": [{"name": "IMAGE", "type": "IMAGE", "links": [303]}],
+             "widgets_values": list(widget_values)},
+            {"id": 5, "type": "LoadImage", "mode": 0,
+             "inputs": [{"name": "image", "type": "COMBO", "widget": {"name": "image"}}],
+             "outputs": [{"name": "IMAGE", "type": "IMAGE", "links": [301]}],
+             "widgets_values": ["frame.png", "image"]},
+            {"id": 2, "type": "SaveImageAdvanced", "mode": 0,
+             "inputs": [
+                 {"name": "images", "type": "IMAGE", "link": 303},
+                 {"name": "filename_prefix", "type": "STRING", "widget": {"name": "filename_prefix"}},
+             ],
+             "outputs": [], "widgets_values": ["demo"]},
+        ],
+        "links": [[301, 5, 0, 1, 0, "IMAGE"], [303, 1, 0, 2, 0, "IMAGE"]],
+        "definitions": {"subgraphs": [{
+            "id": SG_ID,
+            "inputs": [
+                {"id": "i0", "name": "first_frame", "type": "IMAGE", "linkIds": [401]},
+                {"id": "i1", "name": "width", "type": "INT", "linkIds": [402], "widget": {"name": "width"}},
+                {"id": "i2", "name": "height", "type": "INT", "linkIds": [403], "widget": {"name": "height"}},
+            ],
+            "outputs": [{"id": "o0", "name": "IMAGE", "type": "IMAGE", "linkIds": [404]}],
+            "links": [
+                {"id": 404, "origin_id": 10, "origin_slot": 0, "target_id": -20, "target_slot": 0, "type": "IMAGE"},
+                {"id": 401, "origin_id": -10, "origin_slot": 0, "target_id": 10, "target_slot": 0, "type": "IMAGE"},
+                {"id": 402, "origin_id": -10, "origin_slot": 1, "target_id": 10, "target_slot": 1, "type": "INT"},
+                {"id": 403, "origin_id": -10, "origin_slot": 2, "target_id": 10, "target_slot": 2, "type": "INT"},
+            ],
+            "nodes": [{
+                "id": 10, "type": "ImageScale", "mode": 0,
+                "inputs": [
+                    {"name": "image", "type": "IMAGE"},
+                    {"name": "width", "type": "INT", "widget": {"name": "width"}},
+                    {"name": "height", "type": "INT", "widget": {"name": "height"}},
+                ],
+                "widgets_values": [64, 64],
+                "outputs": [{"name": "IMAGE", "type": "IMAGE", "links": [404]}],
+            }],
+        }]},
+    }
+    if wire_widget:
+        wf["nodes"].append(
+            {"id": 6, "type": "PrimitiveInt", "mode": 0,
+             "inputs": [{"name": "value", "type": "INT", "widget": {"name": "value"}}],
+             "outputs": [{"name": "INT", "type": "INT", "links": [302]}],
+             "widgets_values": [1024]})
+        wf["links"].append([302, 6, 0, 1, 1, "INT"])
+        wf["nodes"][0]["inputs"][1]["link"] = 302
+    return wf
+
+
 class TestContainerInjection(unittest.TestCase):
     def test_widget_input_injection_and_output_mapping(self):
         with tempfile.TemporaryDirectory() as td:
@@ -99,6 +165,33 @@ class TestContainerInjection(unittest.TestCase):
             api, _ = flatten.flatten(write_wf(td, wf))
             self.assertEqual(api["1010"]["inputs"]["width"], 512)
             self.assertEqual(api["1010"]["inputs"]["height"], 768)
+
+
+class TestExternalImageLink(unittest.TestCase):
+    """规则6：顶层 LoadImage → 容器无 widget 的 IMAGE 口必须接进内部节点（i2v 前置）。"""
+
+    def test_external_image_wired_and_source_kept(self):
+        with tempfile.TemporaryDirectory() as td:
+            api, _ = flatten.flatten(write_wf(td, container_with_image_input()))
+            self.assertIn("t5", api)                                   # 源节点未被裁掉
+            self.assertEqual(api["t5"]["class_type"], "LoadImage")
+            self.assertEqual(api["1010"]["inputs"]["image"], ["t5", 0])  # 接进内部 image 输入
+            self.assertEqual(api["1010"]["inputs"]["width"], 512)
+            self.assertEqual(api["1010"]["inputs"]["height"], 768)
+
+    def test_image_override_hits_loadimage(self):
+        with tempfile.TemporaryDirectory() as td:
+            api, applied = flatten.flatten(
+                write_wf(td, container_with_image_input()), overrides={5: {"image": "staged.png"}})
+            self.assertEqual(api["t5"]["inputs"]["image"], "staged.png")
+            self.assertTrue(applied)
+
+    def test_widget_input_link_not_wired(self):
+        """widget 口（width）有外链也不接线：保持 positional 烘焙，取值节点被裁。"""
+        with tempfile.TemporaryDirectory() as td:
+            api, _ = flatten.flatten(write_wf(td, container_with_image_input(wire_widget=True)))
+            self.assertEqual(api["1010"]["inputs"]["width"], 512)
+            self.assertNotIn("t6", api)
 
 
 class TestTypeGuard(unittest.TestCase):

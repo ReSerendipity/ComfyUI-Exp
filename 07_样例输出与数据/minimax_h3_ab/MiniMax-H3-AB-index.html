@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiniMax-H3 选型实验 · 总览</title>
+<style>
+  :root{--bg:#0f1115;--panel:#171a21;--panel2:#1e222b;--line:#2a2f3a;--txt:#e6e9ef;--muted:#9aa3b2;--accent:#5b8cff;--accent2:#38d39f;--warn:#ffb454}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:1080px;margin:0 auto;padding:30px 20px 60px}
+  h1{font-size:26px;margin:0 0 6px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:22px}
+  .verdict{background:linear-gradient(135deg,#1b2b4b,#17301f);border:1px solid #2f4a6b;border-radius:14px;padding:18px 20px;margin-bottom:24px}
+  .verdict b{color:#fff}
+  .verdict .m3{color:var(--accent2);font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
+  .card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;text-decoration:none;color:inherit;transition:.15s}
+  .card:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .card .t{font-size:15px;font-weight:700;color:var(--accent)}
+  .card .d{font-size:12px;color:var(--muted);margin-top:6px}
+  .card .n{font-size:11px;color:var(--accent2);margin-top:8px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+  th{color:var(--muted);font-weight:600;background:var(--panel2)}td.num{font-variant-numeric:tabular-nums}
+  h2{font-size:16px;margin:28px 0 12px;border-left:3px solid var(--accent);padding-left:10px}
+  footer{margin-top:34px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>MiniMax-H3 选型实验 · 总览</h1>
+  <div class="sub">AI 漫剧底模选型 ｜ ComfyUI 0.46.0 / RTX 5070 Ti Laptop ｜ 2026-12-05～06 ｜ 控制变量法，共 25 片有效样本</div>
+
+  <div class="verdict">
+    <b>结论：主力用 <span class="m3">M3 TriPrism-TurboFusion</span></b>（备选 M2 Singularity，A/B 双跑；M1 XUELUO 备查）。<br>
+    <span style="font-size:13px;color:var(--muted)">速度 M2≈M3 &lt; M1；M3 画面信息量/人物占比最大、各场景稳定。推荐配置与已知边界见 <a href="MiniMax-H3-选型结论.md" style="color:var(--accent)">选型结论文档</a>。</span>
+  </div>
+
+  <h2>各阶段报告</h2>
+  <div class="grid">
+    <a class="card" href="MiniMax-H3-AB-pilot-report.html"><div class="t">阶段一 · pilot</div><div class="d">t2v 裸测，DiT×seed×4，三模型基线速度与一致性</div><div class="n">12 片 · 平均 214~295s</div></a>
+    <a class="card" href="MiniMax-H3-S2-report.html"><div class="t">阶段二 · 角色一致性</div><div class="d">r2v 参考图→视频，裸 vs +角色替换 LoRA</div><div class="n">6 片 · 排序翻转为 M3≈M2&lt;M1</div></a>
+    <a class="card" href="MiniMax-H3-S3-report.html"><div class="t">阶段三A · 风格化</div><div class="d">+anime2D LoRA，帧对比基线</div><div class="n">3+3 片 · 风格化生效且角色不丢</div></a>
+    <a class="card" href="MiniMax-H3-S4-embeddings-report.html"><div class="t">阶段三B1 · embeddings</div><div class="d">kiss_camera / bullet_time 构图控制对照</div><div class="n">3 片 · 构图分化显著</div></a>
+    <a class="card" href="MiniMax-H3-S6-pressure-report.html"><div class="t">阶段三C · 压力场景</div><div class="d">双人对话正反打 + 8s 长镜头</div><div class="n">6 片 · 无串味、长镜稳定</div></a>
+    <a class="card" href="MiniMax-H3-底模对照测试计划.md"><div class="t">完整计划与执行记录</div><div class="d">控制变量设计、注入实现要点、事件与修复</div><div class="n">md 文档</div></a>
+  </div>
+
+  <h2>关键数据</h2>
+  <table>
+    <tr><th>场景</th><th>M1 XUELUO</th><th>M2 Singularity</th><th>M3 TriPrism</th></tr>
+    <tr><td>t2v 裸测·平均</td><td class="num">278.5s</td><td class="num" style="color:var(--accent2)">213.8s</td><td class="num">295.4s</td></tr>
+    <tr><td>r2v 裸组</td><td class="num">660.9s</td><td class="num">580.7s</td><td class="num" style="color:var(--accent2)">570.7s</td></tr>
+    <tr><td>r2v +角色替换</td><td class="num">661.1s</td><td class="num">590.7s</td><td class="num" style="color:var(--accent2)">570.6s</td></tr>
+    <tr><td>r2v +anime2D</td><td class="num">601.2s</td><td class="num">490.6s</td><td class="num" style="color:var(--accent2)">490.7s</td></tr>
+    <tr><td>双人对话 5s</td><td class="num">610.9s</td><td class="num">580.8s</td><td class="num" style="color:var(--accent2)">590.9s</td></tr>
+    <tr><td>长镜头 8s</td><td class="num">1151.5s</td><td class="num" style="color:var(--accent2)">1052.2s</td><td class="num">1063.1s</td></tr>
+  </table>
+
+  <footer>
+    <div>产物索引与边界说明见 <a href="MiniMax-H3-选型结论.md">MiniMax-H3-选型结论.md</a>；视频归档在 test_runs/ 目录；原始日志 _pilot*_log.jsonl。</div>
+  </footer>
+
+</div>
+</body>
+</html>

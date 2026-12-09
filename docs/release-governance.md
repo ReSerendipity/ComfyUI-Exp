@@ -1,4 +1,4 @@
-# 发布 / 回滚 规范（ComfyUI-Experiment-Toolbox）
+# 发布 / 回滚 规范（ComfyUI-Exp）
 
 > **来源与权威**：公共条款见 `ReSerendipity/.github` 的 `REPOSITORY_GUIDELINES.md` §10（发布 / 分发统一规范，2026-10-18）。
 > 本文件由 `ReSerendipity/.github` 的 `RELEASE_GOVERNANCE_TEMPLATE.md` 本地化而来，只填本仓特有内容，不重写、不抵触 §10 的公共条款。
@@ -45,7 +45,7 @@
 
 | 产物 | 构建位置 | 标签 / 命名 | 完整性手段 |
 |---|---|---|---|
-| 源码归档 `ComfyUI-Experiment-Toolbox-<TAG>.tar.gz` | **远端**（`release.yml`，ubuntu-latest） | 不可变 SemVer tag（`v<X.Y.Z>`）；**禁 floating `latest`** | 同 Release 资产 `SHA256SUMS.txt` |
+| 源码归档 `ComfyUI-Exp-<TAG>.tar.gz` | **远端**（`release.yml`，ubuntu-latest） | 不可变 SemVer tag（`v<X.Y.Z>`）；**禁 floating `latest`** | 同 Release 资产 `SHA256SUMS.txt` |
 
 - 本仓**无**容器镜像、**无**桌面安装包（Tauri / NSIS / APK）、**无** npm 包：ghcr 推送、Trivy `CRITICAL,HIGH` 阻断、`.trivyignore.yaml` 豁免登记、`provenance: true` / `sbom: true` **均不适用**。
 - **不使用 GPG 分离签名**（2026-10-18 裁决）。本仓历史上从未存在 `gpg-signed-release.yml`（§10.6 已点名确认），完整性由 `SHA256SUMS.txt` 承担（防传输损坏）。

@@ -18,6 +18,9 @@
   combos       [{"tag","duration","width","height","note"}, ...]
   fill_hidden  [{"class_type": "...", "inputs": {...}}]  UI 条件隐藏但 API required 的参数
   prompt_fallback  {"node_type": "...", "widget": "prompt"}  容器空 prompt 时回退子图原值
+  image        {"node": <LoadImage ID>, "field": "image", "required": true,
+                "input_dir": "<ComfyUI input 目录>"}   i2v 首帧：--image 指定后复制进
+                input 目录并用唯一文件名覆盖该节点（2026-12-05 新增）
   log_dir      日志子目录名（默认 duration_logs/<adapter>）
 
 E2 的显存自适应（lib_vram）在此复用：起始档按预算推荐，OOM 自动降档重跑。
@@ -26,9 +29,14 @@ E2 的显存自适应（lib_vram）在此复用：起始档按预算推荐，OOM
   python run_durations.py --list
   python run_durations.py --adapter minimax_h3_t2v --dry-run
   python run_durations.py --adapter minimax_h3_t2v --only 8s_1344x768 [--te X] [--dit Y]
+  python run_durations.py --adapter minimax_h3_i2v --image frame.png --only 5s_1344x768
+  python run_durations.py --adapter minimax_h3_i2v --image frame.png --input-dir D:\\comfy\\input
 """
+import hashlib
 import json
 import os
+import re
+import shutil
 import sys
 import time
 import urllib.error
@@ -97,8 +105,57 @@ def _subgraph_widget(workflow, node_type, widget):
     return None
 
 
-def build_api(adapter, workflow, combo, te=None, dit=None):
-    """flatten 工作流并按档位覆盖 length/width/height（可选覆盖 TE/DiT）。"""
+def _container_widget(workflow, widget):
+    """取顶层容器某 widget 口的**当前序列化值**（判断容器 prompt 是否为空）。"""
+    try:
+        wf = json.load(open(workflow, encoding="utf-8"))
+    except Exception:                                        # noqa: BLE001
+        return None
+    for n in wf.get("nodes", []):
+        t = n.get("type")
+        if not (isinstance(t, str) and "-" in t and len(t) > 30):
+            continue
+        inputs = n.get("inputs", [])
+        for i, inp in enumerate(inputs):
+            if inp.get("name") != widget or "widget" not in inp:
+                continue
+            pos = list(n.get("widgets_values") or [])
+            idx = sum(1 for x in inputs[:i] if "widget" in x)
+            return pos[idx] if idx < len(pos) else None
+    return None
+
+
+def image_spec(adapter):
+    """适配器的首帧配置；没有 image.node 视为不接受图像输入。"""
+    spec = adapter.get("image") or {}
+    if isinstance(spec, dict) and spec.get("node") is not None:
+        return spec
+    return None
+
+
+def stage_image(src, input_dir):
+    """把首帧复制进 ComfyUI input 目录，返回 LoadImage 可用的唯一文件名。
+
+    命名 = vid_<原名>_<sha1前8位><扩展名>：同名不同内容不会互相覆盖，也便于追溯。
+    只复制不改写像素——RGBA→白底等参考图预处理由上游负责。
+    """
+    if not src or not os.path.isfile(src):
+        raise FileNotFoundError(src)
+    if not input_dir:
+        raise ValueError("缺少 image.input_dir")
+    os.makedirs(input_dir, exist_ok=True)
+    root, ext = os.path.splitext(os.path.basename(src))
+    safe = re.sub(r"[^A-Za-z0-9._-]+", "_", root).strip("._")[:40] or "frame"
+    digest = hashlib.sha1(os.path.abspath(src).encode("utf-8")).hexdigest()[:8]
+    name = "vid_%s_%s%s" % (safe, digest, (ext or ".png").lower())
+    dst = os.path.join(input_dir, name)
+    if not os.path.exists(dst) or os.path.getsize(dst) != os.path.getsize(src):
+        shutil.copyfile(src, dst)
+    return name
+
+
+def build_api(adapter, workflow, combo, te=None, dit=None, image=None, prompt=None):
+    """flatten 工作流并按档位覆盖 length/width/height（可选覆盖 TE/DiT、首帧与提示词）。"""
     tag, dur, w, h, _note = combo
     nodes = adapter.get("nodes") or {}
     frames = frames_for(adapter, dur)
@@ -108,15 +165,23 @@ def build_api(adapter, workflow, combo, te=None, dit=None):
     pf = adapter.get("prompt_fallback")
     if pf and nodes.get("i2v") is not None:
         widget = pf.get("widget", "prompt")
-        inner = _subgraph_widget(workflow, pf.get("node_type"), widget)
-        if inner:
-            overrides[nodes["i2v"]][widget] = inner
+        # 只有容器 prompt 为空时才回退子图原值（对齐前端语义）。i2v 模板容器里
+        # 通常已有成片提示词，无条件回退会把用户的镜头描述换成模板默认值。
+        if not _container_widget(workflow, widget):
+            inner = _subgraph_widget(workflow, pf.get("node_type"), widget)
+            if inner:
+                overrides[nodes["i2v"]][widget] = inner
+    if prompt and nodes.get("i2v") is not None:
+        overrides.setdefault(nodes["i2v"], {})["prompt"] = prompt
     te = te or (adapter.get("defaults") or {}).get("te")
     dit = dit or (adapter.get("defaults") or {}).get("dit")
     if te and nodes.get("clip") is not None:
         overrides[nodes["clip"]] = {"clip_name": te}
     if dit and nodes.get("unet") is not None:
         overrides[nodes["unet"]] = {"unet_name": dit}
+    spec = image_spec(adapter)
+    if spec and image:
+        overrides[spec["node"]] = {spec.get("field", "image"): image}
     api, applied = flatten(workflow, overrides)
     return api, applied, frames
 
@@ -169,17 +234,29 @@ def post(url, obj=None, timeout=120):
         return json.loads(r.read())
 
 
+def tier_dims(width, height, tier):
+    """档位 → 实际 (w,h)：阶梯按横屏标定，竖屏沿用同档像素预算并交换长短边。"""
+    tw, th = lib_vram.tier_wh(tier)
+    if width < height:
+        tw, th = th, tw
+    return tw, th
+
+
 # ---------------- 单档位执行 ----------------
 def run_combo(adapter, workflow, combo, te=None, dit=None, dry=False, vctx=None,
-              log_jsonl=None):
-    """跑一个档位；返回**总是 dict**（失败也要带 error/detail 供 OOM 判定）。"""
+              log_jsonl=None, image=None, prompt=None):
+    """跑一个档位；返回**总是 dict**（失败也要带 error/detail 供 OOM 判定）。
+
+    image = 已暂存到 ComfyUI input 目录的文件名（i2v 首帧）；None 表示纯文生视频。
+    prompt = 覆盖 i2v 提示词；None 表示沿用工作流/回退值。
+    """
     tag, dur, w, h, note = combo
     if vctx and vctx.get("tier") is not None:
-        w, h = lib_vram.tier_wh(vctx["tier"])
+        w, h = tier_dims(w, h, vctx["tier"])
         combo = (tag, dur, w, h, note)
     frames = frames_for(adapter, dur)
     vram_field = dict(vctx) if vctx else None
-    api, applied, _ = build_api(adapter, workflow, combo, te, dit)
+    api, applied, _ = build_api(adapter, workflow, combo, te, dit, image, prompt)
     print(f"[{tag}] {dur}s -> {frames}帧 | {w}x{h} | {note}")
     if applied:
         print("   overrides 应用 %d 项: %s" % (
@@ -187,7 +264,7 @@ def run_combo(adapter, workflow, combo, te=None, dit=None, dry=False, vctx=None,
     if dry:
         print(f"   [dry-run] payload 节点数={len(api)}，未提交")
         return {"tag": tag, "duration": dur, "frames": frames, "width": w, "height": h,
-                "ok": False, "error": "dry_run", "vram": vram_field}
+                "ok": False, "error": "dry_run", "vram": vram_field, "image": image}
 
     for k, pk, pv in fill_hidden_inputs(api, adapter):
         print(f"   [补缺] 节点{k} {pk}={pv}")
@@ -199,7 +276,8 @@ def run_combo(adapter, workflow, combo, te=None, dit=None, dry=False, vctx=None,
         for ct, cur in missing:
             print(f"     {ct}: {cur!r}")
         rec = {"tag": tag, "duration": dur, "frames": frames, "width": w, "height": h,
-               "ok": False, "error": "loader_missing", "detail": missing, "vram": vram_field}
+               "ok": False, "error": "loader_missing", "detail": missing, "vram": vram_field,
+               "image": image}
         append_record(log_jsonl, rec)
         return rec
 
@@ -210,7 +288,8 @@ def run_combo(adapter, workflow, combo, te=None, dit=None, dry=False, vctx=None,
         body = e.read().decode()[:500]
         print(f"   提交失败 HTTP {e.code}: {body}")
         rec = {"tag": tag, "duration": dur, "frames": frames, "width": w, "height": h,
-               "ok": False, "error": f"http_{e.code}", "detail": body, "vram": vram_field}
+               "ok": False, "error": f"http_{e.code}", "detail": body, "vram": vram_field,
+               "image": image}
         append_record(log_jsonl, rec)
         return rec
     pid = resp.get("prompt_id")
@@ -236,7 +315,8 @@ def run_combo(adapter, workflow, combo, te=None, dit=None, dry=False, vctx=None,
             rec = {"tag": tag, "duration": dur, "frames": frames, "width": w, "height": h,
                    "ok": True, "elapsed_sec": round(el, 1), "prompt_id": pid,
                    "outputs": outs, "ts": time.strftime("%Y-%m-%d %H:%M:%S"),
-                   "interpreter": sys.version.split()[0], "vram": vram_field}
+                   "interpreter": sys.version.split()[0], "vram": vram_field,
+                   "image": image}
             print(f"   完成 {el/60:.1f} 分钟 | 输出: {outs}")
             append_record(log_jsonl, rec)
             return rec
@@ -248,7 +328,8 @@ def run_combo(adapter, workflow, combo, te=None, dit=None, dry=False, vctx=None,
             print(f"   执行错误: {err}")
             rec = {"tag": tag, "duration": dur, "frames": frames, "width": w, "height": h,
                    "ok": False, "error": "exec_error", "detail": err,
-                   "ts": time.strftime("%Y-%m-%d %H:%M:%S"), "vram": vram_field}
+                   "ts": time.strftime("%Y-%m-%d %H:%M:%S"), "vram": vram_field,
+                   "image": image}
             append_record(log_jsonl, rec)
             return rec
         mm = int((time.time() - t0) // 60)
@@ -295,7 +376,7 @@ def main(adapter=None, name=None, argv=None):
         return 0
 
     workflow = os.path.expandvars(adapter.get("workflow") or "")
-    te = dit = only = None
+    te = dit = only = image = input_dir = prompt = prompt_file = None
     dry = auto = False
     auto, budget_arg, start_override, max_dg = True, None, None, 2
     vram_mode = "calibrated"     # calibrated=按标定表选档；live=按实时可用显存选档
@@ -308,6 +389,14 @@ def main(adapter=None, name=None, argv=None):
             only = args[i + 1]; i += 1
         elif a == "--workflow" and i + 1 < len(args):
             workflow = os.path.expandvars(args[i + 1]); i += 1
+        elif a == "--image" and i + 1 < len(args):
+            image = os.path.expandvars(args[i + 1]); i += 1
+        elif a == "--input-dir" and i + 1 < len(args):
+            input_dir = os.path.expandvars(args[i + 1]); i += 1
+        elif a == "--prompt" and i + 1 < len(args):
+            prompt = args[i + 1]; i += 1
+        elif a == "--prompt-file" and i + 1 < len(args):
+            prompt_file = os.path.expandvars(args[i + 1]); i += 1
         elif a == "--te" and i + 1 < len(args):
             te = args[i + 1]; i += 1
         elif a == "--dit" and i + 1 < len(args):
@@ -324,15 +413,53 @@ def main(adapter=None, name=None, argv=None):
             vram_mode = args[i + 1]; i += 1
         i += 1
 
+    if prompt_file:
+        if not os.path.isfile(prompt_file):
+            print(f"[ERROR] --prompt-file 不存在: {prompt_file!r}")
+            return 2
+        with open(prompt_file, "r", encoding="utf-8") as f:
+            prompt = f.read().strip()
+        if not prompt:
+            print(f"[ERROR] --prompt-file 为空: {prompt_file!r}")
+            return 2
+
     if not workflow or not os.path.exists(workflow):
         print(f"[ERROR] 工作流不存在: {workflow!r}（用 --workflow 指定）")
         return 2
+
+    spec = image_spec(adapter)
+    staged = None
+    if spec:
+        if not image:
+            if spec.get("required", True):
+                print(f"[ERROR] 适配器 {name} 是图生视频：用 --image <首帧路径> 指定")
+                return 2
+        elif not os.path.isfile(image):
+            print(f"[ERROR] --image 不存在: {image!r}")
+            return 2
+        else:
+            input_dir = input_dir or os.path.expandvars(spec.get("input_dir") or "")
+            if dry:
+                print(f"首帧: {image}（dry-run 不暂存；正式跑会复制进 {input_dir}）")
+            else:
+                try:
+                    staged = stage_image(image, input_dir)
+                except Exception as e:                        # noqa: BLE001
+                    print(f"[ERROR] 首帧暂存失败: {e}")
+                    return 2
+                print(f"首帧: {image} → {os.path.join(input_dir, staged)}")
+    elif image:
+        print(f"[ERROR] 适配器 {name} 没有 image 配置，不接受 --image")
+        return 2
+
     log_dir, log_jsonl, log_json = log_paths(adapter, name)
     os.makedirs(log_dir, exist_ok=True)
 
     print(f"适配器: {name} — {adapter.get('label', '')}")
     print(f"工作流: {workflow}")
     print(f"ComfyUI: {COMFY}  |  dry-run={dry}  |  log={log_jsonl}")
+    if prompt:
+        print(f"提示词: 自定义 {len(prompt)} 字符")
 
     budget_gib = None
     if auto and vram_mode == "live":
@@ -366,7 +493,8 @@ def main(adapter=None, name=None, argv=None):
         vctx = {"auto": auto, "budget_gib": budget_gib, "start_tier": tier,
                 "tier": tier, "downgrades": []}
         while True:
-            r = run_combo(adapter, workflow, c, te, dit, dry, vctx if auto else None, log_jsonl)
+            r = run_combo(adapter, workflow, c, te, dit, dry, vctx if auto else None,
+                          log_jsonl, staged, prompt)
             if dry or not auto:
                 break
             if r and r.get("ok"):
@@ -378,8 +506,8 @@ def main(adapter=None, name=None, argv=None):
                 print("   [OOM] 已达降档上限/已到底档，放弃")
                 break
             old, new = vctx["tier"], vctx["tier"] + 1
-            ow, oh = lib_vram.tier_wh(old)
-            nw, nh = lib_vram.tier_wh(new)
+            ow, oh = tier_dims(c[2], c[3], old)
+            nw, nh = tier_dims(c[2], c[3], new)
             print(f"   [OOM] 识别为显存不足 → {ow}x{oh} 降到 {nw}x{nh} 自动重跑")
             vctx["downgrades"].append({"from": f"{ow}x{oh}", "to": f"{nw}x{nh}", "reason": "oom"})
             vctx["tier"] = new
