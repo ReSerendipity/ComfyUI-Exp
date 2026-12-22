@@ -1,0 +1,12 @@
+[
+  {
+    "name": "mm2-hero-0-seedvr2",
+    "width": 1920,
+    "height": 1088,
+    "steps": 24,
+    "cfg": 4.0,
+    "seed": 20261212,
+    "prompt": "Abstract brand hero background, ultra-soft large gaussian-blurred color blobs floating on pale lavender-white field: sky blue #60A5FA top-left, violet #A78BFA top-right, rose pink #F472B6 bottom-left, warm orange #FB923C center-right, smooth mesh gradient, dreamy bokeh, minimalist tech website hero, no text, no logo, no objects, pure abstract light, high quality, clean, airy, luminous",
+    "negative": "text, words, letters, logo, watermark, sharp edges, objects, people, buildings, noise, dithering, banding, jpeg artifact, worst quality"
+  }
+]

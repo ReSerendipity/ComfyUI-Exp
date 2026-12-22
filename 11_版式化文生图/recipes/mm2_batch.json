@@ -1,0 +1,68 @@
+[
+  {
+    "name": "mm2-hero-1-aigc",
+    "width": 1920, "height": 1088, "steps": 24, "cfg": 4.0, "seed": 20261213,
+    "prompt": "Abstract brand hero background, ultra-soft large gaussian-blurred color blobs floating on pale ice-blue field: cerulean #38BDF8 top-left, indigo #818CF8 bottom-right, cyan #22D3EE center-left, magenta #E879F9 top-right, smooth mesh gradient, dreamy bokeh, minimalist tech website hero, no text, no logo, no objects, pure abstract light, clean, airy, luminous",
+    "negative": "text, words, letters, logo, watermark, sharp edges, objects, people, buildings, noise, dithering, banding, jpeg artifact, worst quality"
+  },
+  {
+    "name": "mm2-hero-2-tts",
+    "width": 1920, "height": 1088, "steps": 24, "cfg": 4.0, "seed": 20261214,
+    "prompt": "Abstract brand hero background, ultra-soft large gaussian-blurred color blobs floating on pale periwinkle field: deep indigo #6366F1 bottom-left, hot pink #EC4899 top-right, sky blue #0094FC bottom-right, violet #7C3AEA top-left, smooth mesh gradient, dreamy bokeh, minimalist tech website hero, no text, no logo, no objects, pure abstract light, clean, luminous",
+    "negative": "text, words, letters, logo, watermark, sharp edges, objects, people, buildings, noise, dithering, banding, jpeg artifact, worst quality"
+  },
+  {
+    "name": "mm2-hero-3-shell",
+    "width": 1920, "height": 1088, "steps": 24, "cfg": 4.0, "seed": 20261215,
+    "prompt": "Abstract brand hero background, ultra-soft large gaussian-blurred color blobs floating on pale peach field: warm orange #FB8C28 top-right, rose pink #EC4899 bottom-left, violet #7C3AEA center-left, coral #F97316 bottom-right, smooth mesh gradient, dreamy bokeh, minimalist tech website hero, no text, no logo, no objects, pure abstract light, clean, luminous",
+    "negative": "text, words, letters, logo, watermark, sharp edges, objects, people, buildings, noise, dithering, banding, jpeg artifact, worst quality"
+  },
+  {
+    "name": "mm2-ill-aigc",
+    "width": 1280, "height": 720, "steps": 28, "cfg": 4.5, "seed": 20261216,
+    "prompt": "东方古典美学数字绘画：雨巷中撑油纸伞的白衣女子背影，青瓦白墙徽派建筑，水墨晕染质感，淡紫与天青色调，飘落的桃花瓣，电影感柔光，高级插画风格，留白构图，无文字",
+    "negative": "text, words, letters, watermark, low quality, deformed hands, extra fingers, jpeg artifact"
+  },
+  {
+    "name": "mm2-ill-tts",
+    "width": 1280, "height": 720, "steps": 24, "cfg": 4.0, "seed": 20261217,
+    "prompt": "Abstract audio visualization concept: flowing luminous sound waves and particle streams in indigo violet and rose gradients on dark navy background, glowing frequency ribbons, digital voice synthesis aesthetic, cinematic lighting, minimalist tech illustration, no text, no logo",
+    "negative": "text, words, letters, logo, watermark, noise, banding, worst quality, jpeg artifact"
+  },
+  {
+    "name": "mm2-ill-shell",
+    "width": 1280, "height": 720, "steps": 24, "cfg": 4.0, "seed": 20261218,
+    "prompt": "Minimalist 3D render of a retro handheld game console floating on soft peach gradient background, coral and violet rim lighting, clay render style, clean product shot, playful tech aesthetic, centered composition, no text, no logo, no brand marks",
+    "negative": "text, words, letters, logo, watermark, noise, worst quality, jpeg artifact, cluttered"
+  },
+  {
+    "name": "mm2-card-seedvr2",
+    "width": 1024, "height": 640, "steps": 24, "cfg": 4.0, "seed": 20261219,
+    "prompt": "Abstract concept of image restoration: left half grainy faded old film texture dissolving into right half crisp luminous blue-violet gradient, soft light beam sweeping across, minimal tech poster, deep blue and violet palette, no text, no logo",
+    "negative": "text, words, letters, logo, watermark, noise, worst quality, jpeg artifact"
+  },
+  {
+    "name": "mm2-card-tts",
+    "width": 1024, "height": 640, "steps": 24, "cfg": 4.0, "seed": 20261220,
+    "prompt": "Abstract concept of voice synthesis: glowing waveform ribbon splitting into six colored streams (cyan, violet, rose, amber, indigo, teal) on dark background, audio spectrum aesthetic, elegant minimal tech poster, no text, no logo",
+    "negative": "text, words, letters, logo, watermark, noise, worst quality, jpeg artifact"
+  },
+  {
+    "name": "mm2-card-peek",
+    "width": 1024, "height": 640, "steps": 24, "cfg": 4.0, "seed": 20261221,
+    "prompt": "Minimalist concept of live document preview: floating translucent glass paper sheets with abstract blurred text lines (illegible), soft indigo violet gradient background, depth of field, clean modern tech poster, no readable text, no logo",
+    "negative": "text, words, letters, readable characters, logo, watermark, worst quality"
+  },
+  {
+    "name": "mm2-card-shell",
+    "width": 1024, "height": 640, "steps": 24, "cfg": 4.0, "seed": 20261222,
+    "prompt": "Minimalist 3D clay render of a small handheld game console icon floating, coral orange and violet pastel gradient background, soft shadows, playful clean product poster, centered, no text, no logo, no brand marks",
+    "negative": "text, words, letters, logo, watermark, noise, worst quality, cluttered"
+  },
+  {
+    "name": "mm2-wordmark",
+    "width": 1536, "height": 320, "steps": 30, "cfg": 5.0, "seed": 20261223,
+    "prompt": "Modern tech wordmark logo design: the single word \"ReSerendipity\" in clean geometric sans-serif white letters, perfectly centered on pure black background, bold futuristic brand typography, high contrast, flat vector style, exactly this one word spelled correctly, no other text",
+    "negative": "multiple words, misspelled, garbled letters, serif, gradient background, watermark, noise, low quality"
+  }
+]
