@@ -26,7 +26,6 @@ env/
 09_Web面板/output/
 
 # ---------- 编辑器 / 系统 ----------
-.idea/
 .vscode/
 *.code-workspace
 .DS_Store
