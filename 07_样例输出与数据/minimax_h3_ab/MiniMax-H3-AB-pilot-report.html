@@ -192,19 +192,36 @@
   var store = {};
   try { store = JSON.parse(localStorage.getItem('h3_ab_rate') || '{}'); } catch (e) { store = {}; }
 
+  // 全部用 DOM API + textContent 构建节点，不把 data-rate 等 DOM 文本拼接为 HTML
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
   function render(box) {
-    var model = box.getAttribute('data-rate');
+    var model = box.getAttribute('data-rate') || '';
     if (!store[model]) store[model] = {};
-    var html = '<div>为本模型打分：</div>';
+    while (box.firstChild) box.removeChild(box.firstChild);
+    box.appendChild(el('div', '', '为本模型打分：'));
     dims.forEach(function (d) {
       var v = store[model][d] || 0;
-      var stars = '';
+      var row = el('div', 'row');
+      var label = el('span', '', d);
+      label.style.width = '90px';
+      row.appendChild(label);
+      var stars = el('span', 'stars');
       for (var i = 1; i <= 5; i++) {
-        stars += '<span class="' + (i <= v ? 'lit' : '') + '" data-m="' + model + '" data-d="' + d + '" data-i="' + i + '">★</span>';
+        var s = el('span', i <= v ? 'lit' : '', '★');
+        s.setAttribute('data-m', model);
+        s.setAttribute('data-d', d);
+        s.setAttribute('data-i', String(i));
+        stars.appendChild(s);
       }
-      html += '<div class="row"><span style="width:90px">' + d + '</span><span class="stars">' + stars + '</span></div>';
+      row.appendChild(stars);
+      box.appendChild(row);
     });
-    box.innerHTML = html;
   }
 
   document.querySelectorAll('.rate').forEach(render);
