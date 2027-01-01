@@ -484,7 +484,12 @@ def _metrics(a):  # a: float ndarray RGB
 
 def analyze(subdir):
     from PIL import Image
-    d = os.path.join(OUT_ROOT, re.sub(r"[^\w\-]+", "_", subdir or "web_test"))
+    out_root = os.path.realpath(OUT_ROOT)
+    safe_sub = re.sub(r"[^\w\-]+", "_", subdir or "web_test")
+    d = os.path.realpath(os.path.join(out_root, safe_sub))
+    # 规范化后校验必须落在 OUT_ROOT 内（子目录名已清洗，此处为根目录白名单兜底）
+    if not d.startswith(out_root + os.sep):
+        return 400, {"error": "非法的产物子目录"}
     if not os.path.isdir(d):
         return 404, {"error": "目录不存在: %s" % d}
     groups = {}
