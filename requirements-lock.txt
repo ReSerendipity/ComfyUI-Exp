@@ -13,6 +13,11 @@
 #   numpy  2.3.5
 #   Pillow 12.1.0
 #
+# 锁文件口径（2027-01-01）：Pillow 钉 13.0.0——PyPI 当前最新版，12.x 系列的历史通告
+# 均已在 13.0.0 修复；13.0.0 自身命中 GHSA-rr9w-vmjp-9cg9 / CVE-2026-137940
+# （影响 Pillow 全版本、暂无修复版），已在 .github/workflows/ci.yml 的 pip-audit
+# 步骤按单条 ignore 登记，上游发修复版后应升级并删除该 ignore。
+#
 # 用法：
 #   本机跑脚本不需要手动 pip install（ComfyUI 自带环境已含这两个包）；
 #   CI 或新机器复跑时，用 ComfyUI 自带 python 执行：

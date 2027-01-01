@@ -17,6 +17,7 @@
 | `漫画格数上限实测.md` | MOSS-Image 单页格数上限实测（工具 `panel_test.py`，9 / 12 格补完） | 排分镜 / 多格页前查上限 | seed 20261111 单种子单次生成，未修图 |
 | `版式化是否MOSS专属-跨模型对照.md` | 同提示词同 seed 下 MOSS / Qwen 两家族十类版式对照（`model_ab.py`） | 判断能力归属时读 | 产物 `samples_ab/`、矩阵页 `ab_matrix.html` |
 | `minimax_h3_api跑测实战笔记.md` | MiniMax H3 API 时长档实跑笔记（对应 `run.py h3dur`） | 用 `h3dur` 前读 | 全部结论来自本机实跑 |
+| `MiniMax-H3-选型结论.md` | MiniMax-H3 底模选型总报告（M3 主力 / M2 备选；25 片实验矩阵、推荐生产配置、能力边界） | 选 H3 底模或写选型建议时读 | 报告 HTML 在 `07_样例输出与数据/minimax_h3_ab/`（2026-12-05～12-06） |
 
 ## 三份结论的「证据等级」约定
 

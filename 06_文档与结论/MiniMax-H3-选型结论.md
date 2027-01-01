@@ -63,7 +63,7 @@
 ## 六、产物索引
 
 - 计划与执行记录：[MiniMax-H3-底模对照测试计划.md](./MiniMax-H3-底模对照测试计划.md)
-- 报告页：[pilot](./MiniMax-H3-AB-pilot-report.html) · [二](./MiniMax-H3-S2-report.html) · [三A](./MiniMax-H3-S3-report.html) · [三B1](./MiniMax-H3-S4-embeddings-report.html) · [三C](./MiniMax-H3-S6-pressure-report.html) · [导航首页](./MiniMax-H3-AB-index.html)
+- 报告页：[pilot](../07_样例输出与数据/minimax_h3_ab/MiniMax-H3-AB-pilot-report.html) · [二](../07_样例输出与数据/minimax_h3_ab/MiniMax-H3-S2-report.html) · [三A](../07_样例输出与数据/minimax_h3_ab/MiniMax-H3-S3-report.html) · [三B1](../07_样例输出与数据/minimax_h3_ab/MiniMax-H3-S4-embeddings-report.html) · [三C](../07_样例输出与数据/minimax_h3_ab/MiniMax-H3-S6-pressure-report.html) · [导航首页](../07_样例输出与数据/minimax_h3_ab/MiniMax-H3-AB-index.html)
 - 视频归档：`test_runs/`（2026-12-05-pilot / 12-05-s2 / 12-06-s3 / 12-06-s4 / 12-06-s6）
 - 原始日志：`_pilot_log.jsonl`、`_pilot_s2/s3/s4/s5/s6_log.jsonl`
 

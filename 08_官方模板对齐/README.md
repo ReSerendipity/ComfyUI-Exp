@@ -10,6 +10,25 @@
 - **概览**：顶层节点类型 删/加 清单；
 - **子图差异**：逐子图逐节点 id 的 新增 / 删除 / widgets 变化（官方值 vs 当前值）。
 
+### 快照清单（11 份）
+
+Image 8 份：
+
+- [`Flux.2_Klein-9B-Distilled.json.diff.md`](./Flux.2_Klein-9B-Distilled.json.diff.md)
+- [`Qwen_image.json.diff.md`](./Qwen_image.json.diff.md)
+- [`Qwen_image_2512.json.diff.md`](./Qwen_image_2512.json.diff.md)
+- [`Qwen_image_2_1_t2i.json.diff.md`](./Qwen_image_2_1_t2i.json.diff.md)
+- [`Z_image.json.diff.md`](./Z_image.json.diff.md)
+- [`Z_image_turbo.json.diff.md`](./Z_image_turbo.json.diff.md)
+- [`flux.1-dev.json.diff.md`](./flux.1-dev.json.diff.md)
+- [`krea2_turbo.json.diff.md`](./krea2_turbo.json.diff.md)
+
+Edit 3 份：
+
+- [`flux2_klein_edit.json.diff.md`](./flux2_klein_edit.json.diff.md)
+- [`qwen_2_1_edit.json.diff.md`](./qwen_2_1_edit.json.diff.md)
+- [`qwen_edit_2511.json.diff.md`](./qwen_edit_2511.json.diff.md)
+
 示例（`Qwen_image_2_1_t2i.json.diff.md`）：顶层类型无删加；子图内可见 KSampler 种子模式
 `'fixed'→'randomize'`、新增 LoraLoaderModelOnly / TextGenerate / SeedVR2 等融合节点——与
 `../05_结构改造脚本/README.md` 的改造清单互相印证。

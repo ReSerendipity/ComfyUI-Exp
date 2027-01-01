@@ -42,7 +42,7 @@ A two-track **script toolbox + zero-dependency Web panel** that drives one local
 
 ### 界面预览
 
-> ① 为本机 ComfyUI 画布（CPU 模式，已配置 KSampler 工作流，模型文件未安装）；②③④ 为本仓 `09_Web面板/panel.py` 的浏览器界面。
+> ① 为本机 ComfyUI 画布（CPU 模式，已配置 KSampler 工作流，模型文件未安装）；②③ 为本仓 `09_Web面板/panel.py` 的浏览器界面。
 
 **① ComfyUI 画布** —— 已配置参数的 KSampler 工作流（UNET/CLIP/VAE 加载器 → 正负向提示词 → K采样器 → VAE解码 → 保存图像），节点已连线、参数已填：
 
@@ -56,8 +56,6 @@ A two-track **script toolbox + zero-dependency Web panel** that drives one local
 
 ![受控跑测](https://gcore.jsdelivr.net/gh/ReSerendipity/ComfyUI-Exp@main/docs/assets/readme-comfyui-exp-3.png)
 
-**④ 结果分析** —— 客观指标 + 与 base 基线相似度：
-
 ### 快速开始
 
 #### 前置条件
@@ -67,7 +65,7 @@ A two-track **script toolbox + zero-dependency Web panel** that drives one local
 | ComfyUI | 一套可运行的本机 ComfyUI | σ 计算要 `comfy.model_sampling` / `comfy.samplers`，分析要 `numpy` / `Pillow`，用它自带的 Python 最省事 |
 | 服务地址 | ComfyUI 启动在 `127.0.0.1:8188` | ② 离线 σ 分析不需要服务；③ 跑测需要 |
 | 操作系统 | Windows（一等公民） | 入口为 `run.bat` / `start.bat`；Linux/macOS 可直接用 `python run.py <子命令>` |
-| 第三方依赖 | 仅 `numpy` / `Pillow` | 版本锁定在 [`requirements-lock.txt`](requirements-lock.txt)（实测 numpy 2.3.5 / Pillow 12.1.0，Python 3.13.11） |
+| 第三方依赖 | 仅 `numpy` / `Pillow` | 版本锁定在 [`requirements-lock.txt`](requirements-lock.txt)（锁文件 numpy 2.3.5 / Pillow 13.0.0；实测环境 2026-10-06：numpy 2.3.5 / Pillow 12.1.0 / Python 3.13.11） |
 
 #### 一条命令启动 Web 面板（推荐）
 
@@ -145,7 +143,7 @@ python "05_结构改造脚本/verify_upgrade.py" --selftest
 
 ### 文档与治理
 
-- 目录导览、依赖矩阵、硬编码常量表见下方"目录导览"一节。
+- 目录导览见下方"目录导览"一节；组件依赖方向与外部依赖见 [`ARCHITECTURE.md`](ARCHITECTURE.md)。
 - 共享结论（采样器×调度器主文档、H3 笔记）：[`06_文档与结论/`](06_文档与结论/)。
 - docs 索引：[docs/README.md](docs/README.md)（Agent 契约 / 贡献指南 / 发布规范）。
 - 七条产线输入输出契约、目录职责树与脚本索引：[docs/SCRIPT_INDEX.md](docs/SCRIPT_INDEX.md)。
@@ -158,7 +156,7 @@ python "05_结构改造脚本/verify_upgrade.py" --selftest
 - 提交 Issue / PR 前请读 [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md)。
 - CI 在每次 push / PR 上跑：语法编译、锁文件解析、11 道纯标准库门禁（台账对账、prompt QC、库存门禁、结构轨 verify、本机路径红线、依赖方向、单元测试、视频质检、趋势回归、显存档位、提示词闭环）。
 - Secret 扫描由 [gitleaks](.github/workflows/gitleaks.yml) 在 push / PR 与每周日全量历史扫描上执行。
-- 安全问题请走 Issue 或治理规范中约定的私有渠道，不要在公开 Issue 里贴凭据。
+- 安全问题请按 [`SECURITY.md`](SECURITY.md) 的私密漏洞报告入口（Security → Report a vulnerability）提交，不要在公开 Issue 里贴凭据。
 
 ### 许可证
 
@@ -190,7 +188,7 @@ A script toolbox built around **one local ComfyUI installation**: two pipelines 
 
 ### Screenshots
 
-> ① is the ComfyUI canvas on this machine (CPU mode, a configured KSampler workflow; model files not installed); ②③④ are browser screenshots of this repo's `09_Web面板/panel.py`.
+> ① is the ComfyUI canvas on this machine (CPU mode, a configured KSampler workflow; model files not installed); ②③ are browser screenshots of this repo's `09_Web面板/panel.py`.
 
 **① ComfyUI canvas** — a configured KSampler workflow (UNET/CLIP/VAE loaders → positive/negative prompt → KSampler → VAEDecode → SaveImage), nodes wired and parameters filled:
 
@@ -204,8 +202,6 @@ A script toolbox built around **one local ComfyUI installation**: two pipelines 
 
 ![controlled run](https://gcore.jsdelivr.net/gh/ReSerendipity/ComfyUI-Exp@main/docs/assets/readme-comfyui-exp-3.png)
 
-**④ Result analysis** — objective metrics + similarity to the base baseline:
-
 ### Quick start
 
 #### Prerequisites
@@ -215,7 +211,7 @@ A script toolbox built around **one local ComfyUI installation**: two pipelines 
 | ComfyUI | A working local ComfyUI | σ math needs `comfy.model_sampling` / `comfy.samplers`; analysis needs `numpy` / `Pillow` — using ComfyUI's bundled Python is the path of least resistance |
 | Service | ComfyUI at `127.0.0.1:8188` | Offline σ (page ②) does not need it; run step (page ③) does |
 | OS | Windows (first-class) | Entry points are `run.bat` / `start.bat`; Linux/macOS can call `python run.py <subcommand>` directly |
-| Third-party deps | `numpy` / `Pillow` only | Pinned in [`requirements-lock.txt`](requirements-lock.txt) (measured numpy 2.3.5 / Pillow 12.1.0, Python 3.13.11) |
+| Third-party deps | `numpy` / `Pillow` only | Pinned in [`requirements-lock.txt`](requirements-lock.txt) (lockfile: numpy 2.3.5 / Pillow 13.0.0; measured environment 2026-10-06: numpy 2.3.5 / Pillow 12.1.0 / Python 3.13.11) |
 
 #### Start the Web panel (recommended)
 
@@ -293,7 +289,7 @@ It is not a one-line edit. `%USERPROFILE%` only keeps literal absolute paths out
 
 ### Documentation & governance
 
-- Directory map, dependency matrix, and hard-coded constants are documented in the maintainer-facing sections below.
+- Directory map is documented in the section below; component dependency direction and external dependencies are in [`ARCHITECTURE.md`](ARCHITECTURE.md).
 - Shared conclusions (sampler×scheduler master doc, H3 notes): [`06_文档与结论/`](06_文档与结论/).
 - Release & rollback policy: [`docs/release-governance.md`](docs/release-governance.md) (versioned by Git tag `v*`).
 - Governance: [ReSerendipity/.github/governance](https://github.com/ReSerendipity/.github/tree/main/governance).
@@ -304,7 +300,7 @@ It is not a one-line edit. `%USERPROFILE%` only keeps literal absolute paths out
 - Read [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) before opening an Issue or PR.
 - CI runs on every push / PR: syntax compile, locked-dep resolution, and 11 stdlib-only gates (ledger reconciliation, prompt QC, inventory gate, structure-track verify, no-machine-path red line, dependency direction, unit tests, video QC, trend regression, VRAM ladder, prompt closed loop).
 - Secret scanning runs via [gitleaks](.github/workflows/gitleaks.yml) on push / PR plus a weekly full-history scan.
-- For security reports, use the private channel described in the governance docs; do not paste credentials in a public Issue.
+- For security reports, use the private vulnerability reporting channel in [`SECURITY.md`](SECURITY.md); do not paste credentials in a public Issue.
 
 ### License
 

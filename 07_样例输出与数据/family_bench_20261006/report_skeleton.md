@@ -2,6 +2,7 @@
 
 > 评分表 100 分制：A 提示词还原 30 / B 解剖结构 20 / C 光影材质 15 / D 细节与文字 15 / E 跨种子稳定性 10 / F 构图审美 10。
 > 每一项必须写可观察证据，禁止以模型名气/参数量/文件名加权。
+> 排名表统一 8 列：`总分 / 硬门` 一列同时记录总分与硬门结论（硬门未过时在分数后标 ⛔）。
 
 ## 0. 家族清单与链路
 
@@ -22,35 +23,35 @@
 
 **口径 A（含例外权重，共 3 个）**
 
-| model | 总分 | A | B | C | D | E | F | 硬门 |
-|---|---|---|---|---|---|---|---|---|
-| Flux-Capacity-NSFW-V2-fp8 |  |  |  |  |  |  |  |  |
-| fluxNSFWUNLOCKED |  |  |  |  |  |  |  |  |
-| pornworks-nude-people-photo-realistic-nsfw-flux-1d-checkpoint |  |  |  |  |  |  |  |  |
+| model | 总分 / 硬门 | A | B | C | D | E | F |
+|---|---|---|---|---|---|---|---|
+| Flux-Capacity-NSFW-V2-fp8 |  |  |  |  |  |  |  |
+| fluxNSFWUNLOCKED |  |  |  |  |  |  |  |
+| pornworks-nude-people-photo-realistic-nsfw-flux-1d-checkpoint |  |  |  |  |  |  |  |
 
 **口径 B（不含例外权重，共 3 个）**
 
-| model | 总分 | A | B | C | D | E | F | 硬门 |
-|---|---|---|---|---|---|---|---|---|
-| Flux-Capacity-NSFW-V2-fp8 |  |  |  |  |  |  |  |  |
-| fluxNSFWUNLOCKED |  |  |  |  |  |  |  |  |
-| pornworks-nude-people-photo-realistic-nsfw-flux-1d-checkpoint |  |  |  |  |  |  |  |  |
+| model | 总分 / 硬门 | A | B | C | D | E | F |
+|---|---|---|---|---|---|---|---|
+| Flux-Capacity-NSFW-V2-fp8 |  |  |  |  |  |  |  |
+| fluxNSFWUNLOCKED |  |  |  |  |  |  |  |
+| pornworks-nude-people-photo-realistic-nsfw-flux-1d-checkpoint |  |  |  |  |  |  |  |
 ### FLUX-2-klein-9b
 
 **口径 A（含例外权重，共 3 个）**
 
-| model | 总分 | A | B | C | D | E | F | 硬门 |
-|---|---|---|---|---|---|---|---|---|
-| BigLoveKlein2_fp8 |  |  |  |  |  |  |  |  |
-| DarkBeast-Klein9b-V2-BFS-FP8 |  |  |  |  |  |  |  |  |
-| Flux.2 Klein 9B fp8 darkBeast |  |  |  |  |  |  |  |  |
+| model | 总分 / 硬门 | A | B | C | D | E | F |
+|---|---|---|---|---|---|---|---|
+| BigLoveKlein2_fp8 |  |  |  |  |  |  |  |
+| DarkBeast-Klein9b-V2-BFS-FP8 |  |  |  |  |  |  |  |
+| Flux.2 Klein 9B fp8 darkBeast |  |  |  |  |  |  |  |
 
 **口径 B（不含例外权重，共 2 个）**
 
-| model | 总分 | A | B | C | D | E | F | 硬门 |
-|---|---|---|---|---|---|---|---|---|
-| BigLoveKlein2_fp8 |  |  |  |  |  |  |  |  |
-| DarkBeast-Klein9b-V2-BFS-FP8 |  |  |  |  |  |  |  |  |
+| model | 总分 / 硬门 | A | B | C | D | E | F |
+|---|---|---|---|---|---|---|---|
+| BigLoveKlein2_fp8 |  |  |  |  |  |  |  |
+| DarkBeast-Klein9b-V2-BFS-FP8 |  |  |  |  |  |  |  |
 
 > 例外权重 Flux.2 Klein 9B fp8 darkBeast 使用不同链路，**不得**把其与同族其他权重的差异表述为「同链路权重差异」；其分数单列 Stratum B。
 
@@ -58,17 +59,17 @@
 
 **口径 A（含例外权重，共 2 个）**
 
-| model | 总分 | A | B | C | D | E | F | 硬门 |
-|---|---|---|---|---|---|---|---|---|
-| krea2TurboNSFWAIO_v10 |  |  |  |  |  |  |  |  |
-| krea2_turbo_fp8_scaled |  |  |  |  |  |  |  |  |
+| model | 总分 / 硬门 | A | B | C | D | E | F |
+|---|---|---|---|---|---|---|---|
+| krea2TurboNSFWAIO_v10 |  |  |  |  |  |  |  |
+| krea2_turbo_fp8_scaled |  |  |  |  |  |  |  |
 
 **口径 B（不含例外权重，共 2 个）**
 
-| model | 总分 | A | B | C | D | E | F | 硬门 |
-|---|---|---|---|---|---|---|---|---|
-| krea2TurboNSFWAIO_v10 |  |  |  |  |  |  |  |  |
-| krea2_turbo_fp8_scaled |  |  |  |  |  |  |  |  |
+| model | 总分 / 硬门 | A | B | C | D | E | F |
+|---|---|---|---|---|---|---|---|
+| krea2TurboNSFWAIO_v10 |  |  |  |  |  |  |  |
+| krea2_turbo_fp8_scaled |  |  |  |  |  |  |  |
 
 ## 2. 逐 prompt 跨模型排名
 

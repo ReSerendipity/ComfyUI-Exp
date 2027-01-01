@@ -30,7 +30,7 @@ E2 的显存自适应（lib_vram）在此复用：起始档按预算推荐，OOM
   python run_durations.py --adapter minimax_h3_t2v --dry-run
   python run_durations.py --adapter minimax_h3_t2v --only 8s_1344x768 [--te X] [--dit Y]
   python run_durations.py --adapter minimax_h3_i2v --image frame.png --only 5s_1344x768
-  python run_durations.py --adapter minimax_h3_i2v --image frame.png --input-dir D:\\comfy\\input
+  python run_durations.py --adapter minimax_h3_i2v --image frame.png --input-dir <ComfyUI input 目录>
 """
 import hashlib
 import json

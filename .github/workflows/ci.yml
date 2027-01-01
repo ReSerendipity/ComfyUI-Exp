@@ -36,13 +36,17 @@ jobs:
       # 对钉死版本逐条核验已知漏洞，命中即非零退出（CI 红）。--no-deps 要求全钉死（本锁满足）。
       # 首扫实测（2026-11-06，pip-audit 2.10.1）：numpy==2.3.5 零命中；
       # Pillow==12.1.0 命中 76 行 / 58 个唯一通告，修复位 12.1.1/12.2.0/12.3.0/13.0.0。
-      # 升级与否属属主裁决（锁文件版本取自 ComfyUI 自带 python 实测环境），红到裁决落地为止。
+      # 2027-01-01 整改：锁文件 Pillow 已钉 13.0.0（PyPI 最新版，12.x 通告均已修复）。
+      # 单条登记忽略：GHSA-rr9w-vmjp-9cg9 / CVE-2026-137940 影响 Pillow 全版本
+      # （last_affected 13.0.0，无 Fix Version）；利用面是 ImageMath 除/模配合 -1 作用于
+      # 不可信 mode-I TIFF，本仓只用 PIL 做图像读写、像素统计与拼版（Image/ImageDraw/ImageFont），
+      # 不调用 ImageMath、不读 TIFF。复核条件：上游发布修复版本后立即升级并删掉此 ignore。
       - name: SCA pip-audit on requirements-lock.txt (read-only, known vuln = red)
         # 失败隔离：前面任一门禁红也不遮住后面的门禁（各自独立、各自定生死）
         if: ${{ !cancelled() }}
         run: |
           python -m pip install pip-audit==2.10.1
-          python -m pip_audit --no-deps -r requirements-lock.txt --progress-spinner off
+          python -m pip_audit --no-deps -r requirements-lock.txt --progress-spinner off --ignore-vuln GHSA-rr9w-vmjp-9cg9
 
       - name: Gate ① ledger×产物树对账 selftest
         # 失败隔离：前面任一门禁红也不遮住后面的门禁（各自独立、各自定生死）
@@ -128,7 +132,7 @@ jobs:
           print("OK: no literal machine absolute paths in tracked .py/.json/.md sources")
           PY
 
-      # Gate ⑥ 模块依赖方向门禁：目录结构即架构边界（对应根 README 第四节依赖矩阵）。
+      # Gate ⑥ 模块依赖方向门禁：目录结构即架构边界（对应 ARCHITECTURE.md 第 2 节依赖方向）。
       # 纯标准库内联实现（import-linter 的最小等价子集，2026-10-15，架构技术债 P1-1；
       # 不引入新工具，沿用 Gate ⑤ 的内联脚本模式）。已知限制：import a, b 多名导入
       # 仅解析首名（本仓无此形态）。
